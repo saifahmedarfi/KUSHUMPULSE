@@ -130,12 +130,36 @@ function setupMenus() {
     });
 }
 
+// Toolbar hint while the desktop app is missing: a "!" on the cat button
+async function desktopBadge() {
+    let ok = false;
+    try {
+        const r = await fetch(`http://127.0.0.1:${await getPort()}/api/health`, {cache: 'no-store', credentials: 'omit'});
+        ok = !!(await r.json()).ok;
+    } catch {
+        ok = false;
+    }
+    try {
+        await api.action.setBadgeBackgroundColor({color: '#e5a50a'});
+        await api.action.setBadgeText({text: ok ? '' : '!'});
+        await api.action.setTitle({title: ok ? 'KushumPulse: ideas & chat sync'
+            : 'KushumPulse: the desktop app is not running. Click to set it up'});
+    } catch {
+        // action API unavailable
+    }
+    return ok;
+}
+
 api.runtime.onInstalled.addListener(details => {
     setupMenus();
+    desktopBadge();
     if (details.reason === 'install')
         api.tabs.create({url: api.runtime.getURL('welcome.html')});
 });
-api.runtime.onStartup?.addListener(setupMenus);
+api.runtime.onStartup?.addListener(() => {
+    setupMenus();
+    desktopBadge();
+});
 
 api.contextMenus.onClicked.addListener(async (info, tab) => {
     if (info.menuItemId === MENU_CAPTURE) {
@@ -161,6 +185,8 @@ api.runtime.onMessage.addListener((msg, sender) => {
         return post('/api/stage', msg.data).then(j => ({ok: true, url: j.url}), e => ({ok: false, error: String(e.message || e)}));
     case 'capture':
         return api.tabs.get(msg.tabId).then(tab => capture(tab));
+    case 'desktop':
+        return desktopBadge();
     case 'idea':
         return saveIdea(msg.text, msg.url).then(j => j, e => ({ok: false, error: String(e.message || e)}));
     default:

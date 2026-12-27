@@ -31,8 +31,20 @@ async function health() {
         $('health').className = 'small ok';
         return true;
     } catch {
-        $('health').textContent = 'not running: open “KushumPulse” from the app menu';
+        $('health').textContent = 'desktop app not connected';
         $('health').className = 'small warn';
+        $('install').hidden = false;
+        // keep looking: the popup turns green as soon as the desktop app answers
+        const stop = watchDesktop(h => {
+            if (!h)
+                return;
+            stop();
+            api.runtime.sendMessage({type: 'desktop'}).catch(() => {});
+            $('install').hidden = true;
+            $('health').textContent = 'running on this computer 🐾';
+            $('health').className = 'small ok';
+            chatStatus();
+        });
         return false;
     }
 }
@@ -147,4 +159,11 @@ $('idea').addEventListener('keydown', e => {
         e.preventDefault();
         saveIdea();
     }
+});
+
+$('install-cmd').textContent = KUSHUM_INSTALL;
+$('install-copy').addEventListener('click', e => copyInstall(e.target));
+$('install-guide').addEventListener('click', () => {
+    api.tabs.create({url: api.runtime.getURL('welcome.html')});
+    window.close();
 });

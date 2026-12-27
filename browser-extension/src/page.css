@@ -74,3 +74,8 @@ input {
 code { background: var(--field); padding: 1px 6px; border-radius: 6px; }
 .ok { color: var(--ok); }
 .warn { color: var(--warn); }
+
+.step { margin: 18px 0 6px; padding-top: 14px; border-top: 1px solid var(--field); }
+.step h2 { font-size: 1.05em; margin: 0 0 6px; }
+pre.cmd { background: var(--field); border-radius: 10px; padding: 10px 12px; white-space: pre-wrap;
+  word-break: break-all; font-size: .82em; user-select: all; margin: 8px 0 0; }

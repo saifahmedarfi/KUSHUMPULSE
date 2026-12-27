@@ -21,3 +21,17 @@ document.getElementById('grant').addEventListener('click', async () => {
     refresh();
 });
 refresh();
+
+// step 1: the desktop app (checked every few seconds until it answers)
+document.getElementById('cmd').textContent = KUSHUM_INSTALL;
+document.getElementById('copy').addEventListener('click', e => copyInstall(e.target));
+watchDesktop(h => {
+    document.getElementById('d-checking').hidden = true;
+    document.getElementById('d-missing').hidden = !!h;
+    const ok = document.getElementById('d-ok');
+    ok.hidden = !h;
+    if (h)
+        api.runtime.sendMessage({type: 'desktop'}).catch(() => {});
+    if (h)
+        ok.textContent = `✓ Connected to KushumPulse ${h.version || ''} on this computer. Chats and ideas now go straight to it.`;
+});

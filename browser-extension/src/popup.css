@@ -59,3 +59,7 @@ footer {
 .switch { display: flex; align-items: center; gap: 6px; }
 .switch input { margin: 0; width: auto; accent-color: var(--fg); }
 footer a { color: var(--fg); font-weight: 700; }
+
+pre.cmd { background: rgba(0, 0, 0, .28); border-radius: 12px; padding: 8px 10px; margin: 6px 0;
+  white-space: pre-wrap; word-break: break-all; font-size: .72em; user-select: all; }
+@media (prefers-color-scheme: light) { pre.cmd { background: rgba(255, 255, 255, .55); } }

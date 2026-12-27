@@ -15,6 +15,15 @@
     </div>
   </header>
 
+  <section id="install" class="glass" hidden>
+    <div class="label">Install the desktop app</div>
+    <div class="status muted small">KushumPulse isn't on this computer yet. Paste this in a terminal (Ctrl+Alt+T):</div>
+    <pre id="install-cmd" class="cmd"></pre>
+    <div class="row">
+      <button id="install-copy" class="primary">Copy the line</button>
+      <button id="install-guide">Setup guide</button>
+    </div>
+  </section>
   <section id="chat" class="glass" hidden>
     <div class="label" id="chat-label">This conversation</div>
     <div id="chat-status" class="status"></div>
@@ -43,6 +52,7 @@
     <label class="switch"><input type="checkbox" id="autosync"> Auto-sync my ChatGPT, Claude &amp; Gemini chats</label>
     <a href="#" id="options" class="small">Settings</a>
   </footer>
+<script src="desktop.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

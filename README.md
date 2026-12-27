@@ -76,17 +76,37 @@ These are real screenshots from the extension, taken in a sandboxed test session
 
 ## Install
 
-You need GNOME Shell 46 to 50, Python 3 with the GTK4 and Libadwaita bindings, and systemd.
-On Ubuntu or Debian, the bindings come from `sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1`.
+Two pieces, one for each place you work: the desktop app (the cat, reminders and project tracker) and
+the Firefox add-on (reads your ChatGPT, Claude and Gemini tabs). They find each other on their own. There's
+no account, pairing code or token to copy.
+
+**Starting from Firefox.** Install the add-on. Its welcome page, and the toolbar popup, notice that the
+desktop app is missing and show one line to paste into a terminal (Ctrl+Alt+T):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/saifahmedarfi/KUSHUMPULSE/main/get.sh | bash
+```
+
+The page turns green by itself once the app is running, and chats start syncing straight away.
+
+**Starting from the desktop.** Run the same line. On a first install it opens the add-on install page in
+your browser when it finishes; click **Add** and the two are connected.
+
+The installer works in your home folder and never needs root for itself. If the GTK4 and Libadwaita Python
+bindings are missing, it names the packages for your distribution (apt, dnf, pacman or zypper) and asks
+before running `sudo` to install them. You need GNOME Shell 46 to 50 for the floating cat. On other desktops
+everything else works and reminders arrive as normal notifications.
+
+GNOME loads a brand-new shell extension only at login, so after the very first install log out and back in
+once. Kushum then shows up in the lower right corner of your screen. Reminders already work before that.
+
+From a clone instead:
 
 ```bash
 git clone https://github.com/saifahmedarfi/KUSHUMPULSE.git
 cd KUSHUMPULSE
 ./install.sh                                   # user-level, no root
 ```
-
-GNOME loads new shell extensions at login, so log out and back in once. Kushum then shows up in the
-lower right corner of your screen.
 
 To update an installed copy while you keep working, without logging out:
 
@@ -145,12 +165,13 @@ objectives, research questions and next tasks when you make a project from it. T
 also shows whether the current chat is linked, has a **Make it a project** button and a quick idea box, and
 has an auto-sync on/off switch.
 
-Release Firefox only keeps add-ons that Mozilla has signed. Open <http://127.0.0.1:47321/setup> and use one
-of these options:
+The installer ships a Mozilla-signed copy of the add-on and opens <http://127.0.0.1:47321/setup> on a first
+install, so you just click **Add**. You can open that page again at any time. If you build the add-on
+yourself, Firefox needs it signed again:
 
 * **Permanent:** create free API keys at <https://addons.mozilla.org/developers/addon/api/key/> and run
-  `~/.local/share/kushum/app/tools/sign_firefox.sh`. It signs a private (unlisted) copy and opens it in
-  Firefox to install. Only the extension code is uploaded to Mozilla, never your data.
+  `tools/sign_firefox.sh` (add `--listed` to publish it on addons.mozilla.org so anyone can find it there).
+  Only the extension code is uploaded to Mozilla, never your data.
 * **Until Firefox restarts:** go to `about:debugging#/runtime/this-firefox`, choose *Load Temporary
   Add-on…*, and pick `~/.local/share/kushum/browser-extension/kushumpulse-firefox.zip` (press Ctrl+L in the
   file dialog to type the hidden path).

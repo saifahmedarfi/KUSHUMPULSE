@@ -17,14 +17,33 @@
     <li>Select text anywhere → right-click → <b>Add to KushumPulse as an idea</b>.</li>
     <li>You can switch auto-sync off in the toolbar popup at any time.</li>
   </ul>
+  <section id="desktop" class="step">
+    <h2>1 · The desktop app</h2>
+    <p id="d-checking" class="muted">Looking for KushumPulse on this computer…</p>
+    <div id="d-missing" hidden>
+      <p>The floating cat, the reminders and the project tracker live in KushumPulse's desktop app, which isn't on
+        this computer yet. Firefox can't install programs, so it takes one line: open a terminal
+        (<b>Ctrl+Alt+T</b>), paste this and press <b>Enter</b>.</p>
+      <pre id="cmd" class="cmd"></pre>
+      <div class="row"><button id="copy" class="primary">Copy the line</button></div>
+      <p class="muted small">It installs into your home folder without root, asks before adding any system packages,
+        and this page turns green by itself when it's done. On GNOME, Kushum appears on your desktop after your next
+        log-in; on other desktops reminders arrive as notifications.</p>
+    </div>
+    <p id="d-ok" class="ok" hidden></p>
+  </section>
+  <section class="step">
+  <h2>2 · ChatGPT, Claude and Gemini</h2>
   <div id="perm" hidden>
     <p><b>One more step:</b> allow the extension on ChatGPT, Claude and Gemini.</p>
     <div class="row"><button id="grant" class="primary">Allow on ChatGPT, Claude &amp; Gemini</button></div>
   </div>
-  <p id="ok" class="muted" hidden>✓ Access to ChatGPT, Claude and Gemini is allowed.</p>
+  <p id="ok" class="ok" hidden>✓ Access to ChatGPT, Claude and Gemini is allowed.</p>
+  </section>
   <p class="muted small">Private by design: data only goes to KushumPulse at 127.0.0.1 on this computer. No cookies,
     passwords or accounts are read, and no other websites.</p>
 </main>
+<script src="desktop.js"></script>
 <script src="welcome.js"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "browser-extension" / "src"
 OUT = ROOT / "browser-extension" / "build"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 SIZES = (16, 32, 48, 96, 128)
 AI_MATCHES = ["*://chatgpt.com/*", "*://chat.openai.com/*", "*://claude.ai/*", "*://gemini.google.com/*"]
 
@@ -38,8 +38,8 @@ MANIFEST = {
     "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'"},
     "browser_specific_settings": {"gecko": {
         "id": "kushumpulse@kushum.local",
-        "strict_min_version": "128.0",
-        "data_collection_permissions": {"required": ["none"]},
+        "strict_min_version": "140.0",
+        "data_collection_permissions": {"required": ["websiteContent", "browsingActivity"]},
     }},
 }
 

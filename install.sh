@@ -82,6 +82,9 @@ if [[ $KEEP_BACKEND -eq 0 ]] && systemctl --user is-active --quiet "$UNIT" 2>/de
 fi
 
 # ---------------------------------------------------------------- application code
+FIRST_INSTALL=1
+[[ -d "$APP" ]] && FIRST_INSTALL=0
+
 say "Installing application to $APP"
 mkdir -p "$DATA/kushum"
 chmod 700 "$DATA/kushum"
@@ -89,7 +92,7 @@ rm -rf "$APP.new"
 mkdir -p "$APP.new"
 tar -C "$SRC" --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' \
     --exclude='assets/animations' --exclude='assets/character' \
-    -cf - kushum assets tools/make_sprites.py tools/bundle_extension.py tools/live-ui-update.sh tools/sign_firefox.sh install.sh uninstall.sh README.md 2>/dev/null \
+    -cf - kushum assets tools/make_sprites.py tools/bundle_extension.py tools/live-ui-update.sh tools/sign_firefox.sh tools/xpi_version.py get.sh install.sh uninstall.sh README.md 2>/dev/null \
     | tar -C "$APP.new" -xf -
 echo "$MARK" > "$APP.new/.kushum-install"
 rm -rf "$APP.old"
@@ -106,7 +109,13 @@ mkdir -p "$BX"
 rm -rf "$BX/firefox" "$BX/chromium" "$BX/kushumpulse-firefox.zip"
 cp -r "$SRC/browser-extension/build/firefox" "$BX/"
 cp "$SRC/browser-extension/build/kushumpulse-firefox.zip" "$BX/"
-# a previously signed kushumpulse.xpi (tools/sign_firefox.sh) is kept
+cp "$SRC/browser-extension/amo-metadata.json" "$BX/" 2>/dev/null || true
+# the Mozilla-signed add-on shipped in the repo (browser-extension/dist) is offered at
+# http://127.0.0.1:47321/setup; a newer one signed locally with tools/sign_firefox.sh is kept
+SHIPPED="$SRC/browser-extension/dist/kushumpulse.xpi"
+if [[ -f "$SHIPPED" ]] && [[ "$($PY "$SRC/tools/xpi_version.py" --newer "$SHIPPED" "$BX/kushumpulse.xpi")" == 1 ]]; then
+    cp "$SHIPPED" "$BX/kushumpulse.xpi"
+fi
 
 # ---------------------------------------------------------------- launchers
 say "Installing launchers to $BIN"
@@ -274,9 +283,22 @@ say "KushumPulse is installed."
 echo "   • App menu: “KushumPulse” (dashboard).  Terminal: kushum --help"
 echo "   • Shortcuts: Super+Shift+K panel · Super+Shift+I quick capture · Super+Alt+K hide/show"
 echo "   • Firefox setup (chat sync + ideas): http://127.0.0.1:47321/setup"
+# first install from a terminal: show the Firefox side (skipped when the add-on sent you here)
+if [[ $FIRST_INSTALL -eq 1 && "${KUSHUM_FROM:-}" != firefox && $START -eq 1 ]] && \
+   [[ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]] && command -v xdg-open >/dev/null; then
+    for _ in 1 2 3 4 5 6; do
+        $PY -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:47321/api/health', timeout=1)" \
+            >/dev/null 2>&1 && break
+        sleep 0.5
+    done
+    xdg-open "http://127.0.0.1:47321/setup" >/dev/null 2>&1 || true
+    echo "   • Opened the Firefox setup page: click “Install KushumPulse in Firefox”, then “Add”."
+fi
+if [[ "${KUSHUM_FROM:-}" == firefox ]]; then
+    echo "   • Firefox: the KushumPulse add-on connects by itself now (its page turns green)."
+fi
 if [[ -n "$SHELL_MAJOR" && $LOADED -eq 0 ]]; then
     echo
     warn "GNOME Shell loads new extensions only at login: log out and back in once to see the cat."
-    echo "   (Or, without logging out: tools/live-ui-update.sh)"
     echo "   (Reminders already work as desktop notifications until then.)"
 fi

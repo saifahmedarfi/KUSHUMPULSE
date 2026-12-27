@@ -1,0 +1,21 @@
+{
+  "summary": {
+    "en-US": "Hands your ChatGPT, Claude and Gemini chats to KushumPulse, a free desktop cat on your own Linux computer that turns them into projects and reminds you. Data stays local."
+  },
+  "description": {
+    "en-US": "KushumPulse is a little desktop cat that keeps your projects moving. This add-on is its Firefox half: it notices the ChatGPT, Claude and Gemini conversations you're working in and hands them to the KushumPulse desktop app on your own computer.\n\n<b>Needs the free KushumPulse desktop app (Linux).</b> After you install the add-on, its welcome page checks for the app and, if it's missing, shows one line to paste into a terminal. The page turns green by itself when the app is running. No account, no sign-up, no pairing.\n\nWhat you get:\n• Chats you keep returning to are suggested as projects, and working in a linked chat counts as progress, so you don't get nagged about things you're actually doing.\n• A toolbar popup (Alt+Shift+K): is this chat linked, \"Make it a project\", and a quick idea box.\n• Right-click any selected text → \"Add to KushumPulse as an idea\".\n• An auto-sync switch you can turn off at any time.\n\nPrivacy: the add-on reads only the open conversation on chatgpt.com, claude.ai and gemini.google.com, and sends it only to the KushumPulse app at 127.0.0.1 on your computer. Nothing goes to the developer or any other server. It never reads cookies, passwords or your accounts.\n\nFree and open source (MIT): https://github.com/saifahmedarfi/KUSHUMPULSE"
+  },
+  "categories": [
+    "alerts-updates"
+  ],
+  "homepage": {
+    "en-US": "https://github.com/saifahmedarfi/KUSHUMPULSE"
+  },
+  "support_url": {
+    "en-US": "https://github.com/saifahmedarfi/KUSHUMPULSE/issues"
+  },
+  "version": {
+    "license": "MIT",
+    "approval_notes": "Reviewer notes:\n- The add-on talks only to a companion desktop app on the same machine (HTTP to http://127.0.0.1:47321, the KushumPulse backend). It makes no requests to any remote server. Source of the desktop app: https://github.com/saifahmedarfi/KUSHUMPULSE (MIT).\n- Because chat text and chat URLs leave the add-on (to that local app), data_collection_permissions declares websiteContent and browsingActivity as required, and strict_min_version is 140 so Firefox's built-in consent covers it.\n- The code is plain, unminified JavaScript; there is no build step beyond copying files, so no separate source upload is needed.\n- To test without the desktop app: the popup and welcome page show the install instructions. With it: run the one-line installer from the welcome page on a GNOME Linux machine, then open a chat on chatgpt.com."
+  }
+}
