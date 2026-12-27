@@ -168,5 +168,17 @@
   border-radius: 22px; padding: 8px;
 }
 .kushum-menu .popup-menu-item { border-radius: 14px; }
+/* the glass menu is dark in both shell themes, so its text must stay light
+   (the light shell theme would otherwise paint dark text on it) */
+.kushum-menu .popup-menu-item,
+.kushum-menu .popup-menu-item .popup-menu-arrow,
+.kushum-menu .popup-menu-item StLabel { color: #f4f2f8; }
+.kushum-menu .popup-menu-item:hover,
+.kushum-menu .popup-menu-item:focus,
+.kushum-menu .popup-menu-item:active,
+.kushum-menu .popup-menu-item:checked { background-color: rgba(255, 255, 255, 0.12); color: #ffffff; }
+.kushum-menu .popup-menu-item:insensitive { color: rgba(244, 242, 248, 0.45); }
+.kushum-menu .popup-sub-menu { background-color: rgba(255, 255, 255, 0.06); border-radius: 14px; }
+.kushum-menu .popup-separator-menu-item .popup-separator-menu-item-separator { background-color: rgba(255, 255, 255, 0.14); }
 
 .kushum-indicator-icon { icon-size: 18px; }
