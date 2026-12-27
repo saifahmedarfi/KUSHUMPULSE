@@ -80,7 +80,7 @@ Two pieces, one for each place you work: the desktop app (the cat, reminders and
 the Firefox add-on (reads your ChatGPT, Claude and Gemini tabs). They find each other on their own. There's
 no account, pairing code or token to copy.
 
-**Starting from Firefox.** Install the add-on. Its welcome page, and the toolbar popup, notice that the
+**Starting from Firefox.** Install the add-on from [addons.mozilla.org/firefox/addon/kushumpulse](https://addons.mozilla.org/firefox/addon/kushumpulse/). Its welcome page, and the toolbar popup, notice that the
 desktop app is missing and show one line to paste into a terminal (Ctrl+Alt+T):
 
 ```bash
