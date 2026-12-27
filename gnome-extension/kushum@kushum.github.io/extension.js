@@ -56,6 +56,9 @@ const CONTROL_IFACE = `<node><interface name="io.github.kushum.Companion1">
   <method name="Reload">
     <arg type="s" direction="out" name="token"/>
   </method>
+  <method name="Status">
+    <arg type="s" direction="out" name="json"/>
+  </method>
   <property name="Hidden" type="b" access="read"/>
 </interface></node>`;
 
@@ -176,6 +179,28 @@ export default class KushumExtension extends Extension {
                     return GLib.SOURCE_REMOVE;
                 });
                 return token;
+            },
+            // read-only self-check used by tools/live-ui-update.sh: can Kushum animate here?
+            Status: () => {
+                const probe = new St.Widget();
+                probe.save_easing_state();
+                probe.set_easing_duration(500, {animationRequired: true});
+                const easingMs = probe.get_easing_duration();
+                probe.restore_easing_state();
+                probe.destroy();
+                const comp = c();
+                const anim = comp?._animator;
+                const av = anim?._avatar;
+                return JSON.stringify({
+                    gnomeAnimations: St.Settings.get().enable_animations,
+                    easingMs,
+                    level: anim?._level ?? null,
+                    mood: anim?._base ?? null,
+                    mapped: !!av?.mapped,
+                    fireIcons: av?.fireIcons?.length ?? 0,
+                    sprinkles: anim?._sprinkleCount ?? 0,
+                    flamesNow: (av?.sparks?.get_n_children() ?? 0) + (av?.sparksBack?.get_n_children() ?? 0),
+                });
             },
             get Hidden() {
                 return !!c()?.isHiddenByUser();

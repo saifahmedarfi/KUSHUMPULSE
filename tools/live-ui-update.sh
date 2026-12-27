@@ -161,6 +161,14 @@ if has extension || has character || [[ $INSTALLED_VERSION_OK -eq 0 ]]; then
               --method io.github.kushum.Companion1.Reload | grep -o "'[^']*'" | tr -d "'")
         if r=$(wait_for_marker "$t" 15 "$since"); then
             if [[ "$r" == *" ok"* ]]; then say "Shell extension reloaded live ($t)"; else warn "$r"; exit 1; fi
+            # self-check: can Kushum's animations run in this session (also with GNOME's Animations off)?
+            st=$(gdbus call --session --dest org.gnome.Shell --object-path /io/github/kushum/Companion \
+                   --method io.github.kushum.Companion1.Status 2>/dev/null | sed "s/^('//; s/',)$//")
+            if [[ "$st" == *'"easingMs":0'* ]]; then
+                warn "Kushum's animations are frozen in this session (status: $st)"; exit 1
+            elif [[ -n "$st" ]]; then
+                say "Animation self-check passed: $st"
+            fi
         else
             warn "No confirmation in the journal yet for reload $t; check: journalctl -b -g 'live reload'"
         fi

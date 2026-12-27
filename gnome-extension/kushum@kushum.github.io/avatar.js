@@ -31,8 +31,9 @@ import {typeName} from './typeid.js';
 import {freshPath} from './spritecache.js';
 
 // Kushum's motion follows the companion's own Animations setting (full /
-// reduced / off), not GNOME's global switch: with that switch off the shell's
-// actor.ease() runs every transition at zero length, which would freeze her.
+// reduced / off), not GNOME's global switch: with that switch off the shell
+// shortens every transition to zero length (actor.ease() and the easing-state
+// setters alike) unless the call says animationRequired, which would freeze her.
 // Same parameters and callback semantics as actor.ease().
 function ease(actor, params) {
     if (!actor)
@@ -44,8 +45,10 @@ function ease(actor, params) {
         actor.remove_transition(n.replace(/_/g, '-'));
     actor.save_easing_state();
     actor.set_easing_mode(mode);
-    actor.set_easing_duration(duration);
-    actor.set_easing_delay(delay);
+    // GNOME Shell wraps these two so they return 0 when its Animations switch is off;
+    // animationRequired opts Kushum out of that, since her motion has its own setting
+    actor.set_easing_duration(duration, {animationRequired: true});
+    actor.set_easing_delay(delay, {animationRequired: true});
     actor.set(props);
     actor.restore_easing_state();
     const ts = names.map(n => actor.get_transition(n.replace(/_/g, '-'))).filter(t => t);
@@ -1012,6 +1015,7 @@ export class Animator {
         const av = this._avatar;
         if (!av || !av.mapped || this._level === 'off' || !av.fireIcons.length)
             return;
+        this._sprinkleCount = (this._sprinkleCount ?? 0) + 1;
         const full = this._level === 'full';
         const count = full ? n : Math.ceil(n / 2);
         const size = av.size;

@@ -38,6 +38,8 @@ EOF
   export DBUS_SESSION_BUS_ADDRESS="$ADDR"
   gsettings set org.gnome.shell enabled-extensions "['$UUID']"
   gsettings set org.gnome.shell welcome-dialog-last-shown-version '999'
+  # KUSHUM_DEVSHELL_ANIMATIONS=false mimics a desktop with GNOME's Animations switch off
+  gsettings set org.gnome.desktop.interface enable-animations "${KUSHUM_DEVSHELL_ANIMATIONS:-true}"
   echo '{"capture":{"port":47398},"quiet_hours":{"enabled":false},"night":{"enabled":false},"user_name":"Saif"}' > "$KUSHUM_CONFIG_DIR/settings.json"
   setsid nohup python3 -m kushum.cli service > "$T/backend.log" 2>&1 < /dev/null &
   echo $! > "$T/backend.pid"
@@ -45,7 +47,7 @@ EOF
   setsid nohup gnome-shell --headless --wayland --no-x11 --wayland-display=kushum-test \
       --virtual-monitor "$SIZE" > "$T/shell.log" 2>&1 < /dev/null &
   echo $! > "$T/shell.pid"
-  for i in $(seq 1 40); do
+  for i in $(seq 1 200); do
     if gdbus call --session --dest org.gnome.Shell --object-path /io/github/kushum/CompanionDev \
         --method io.github.kushum.CompanionDev.Do '{"op":"info"}' >/dev/null 2>&1; then
       echo "devshell ready ($T)"; exit 0
