@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KushumPulse isn't running</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main class="card">
+  <img src="icons/icon-128.png" alt="" class="cat">
+  <h1>KushumPulse isn't answering</h1>
+  <p>Your capture is safe in this browser tab for now. KushumPulse's local app (on 127.0.0.1) didn't respond.</p>
+  <ol>
+    <li>Start KushumPulse: open <b>KushumPulse</b> from the app menu, or run <code>kushum start</code>.</li>
+    <li>Then press <b>Retry</b>.</li>
+  </ol>
+  <p id="summary" class="muted"></p>
+  <div class="row">
+    <button id="retry" class="primary">Retry</button>
+    <button id="discard">Discard capture</button>
+  </div>
+  <p id="status" class="muted"></p>
+</main>
+<script src="offline.js"></script>
+</body>
+</html>

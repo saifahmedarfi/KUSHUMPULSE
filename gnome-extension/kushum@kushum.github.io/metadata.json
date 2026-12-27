@@ -1,0 +1,10 @@
+{
+  "uuid": "kushum@kushum.github.io",
+  "name": "KushumPulse",
+  "description": "A floating, animated cat companion that keeps your projects alive. Companion overlay for the KushumPulse backend.",
+  "shell-version": ["46", "47", "48", "49", "50"],
+  "settings-schema": "org.gnome.shell.extensions.kushum",
+  "url": "file:///home/saifarfi/Volumetric/KushumPulse",
+  "version": 1,
+  "version-name": "1.0.0"
+}

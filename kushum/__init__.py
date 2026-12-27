@@ -1,0 +1,10 @@
+"""KushumPulse - a local-first desktop project companion."""
+
+__version__ = "1.0.0"
+APP_ID = "io.github.kushum.Pulse"
+APP_NAME = "KushumPulse"
+BUS_NAME = "io.github.kushum.Pulse"
+OBJECT_PATH = "/io/github/kushum/Pulse"
+INTERFACE = "io.github.kushum.Pulse1"
+COMPANION_BUS_NAME = "io.github.kushum.Companion"
+EXTENSION_UUID = "kushum@kushum.github.io"

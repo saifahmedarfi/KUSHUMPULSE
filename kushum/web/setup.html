@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="kushum-port" content="{{PORT}}">
+<title>KushumPulse · Firefox setup</title>
+<link rel="icon" href="/static/icon.png">
+<link rel="stylesheet" href="/static/capture.css">
+</head>
+<body>
+<div class="bg"></div>
+<main class="card">
+  <header>
+    <img class="cat" src="/static/icon.png" alt="Kushum">
+    <div>
+      <h1>KushumPulse + Firefox</h1>
+      <p class="muted status"><span class="dot"></span> KushumPulse is running locally on port {{PORT}}</p>
+    </div>
+  </header>
+
+  <div class="panel">
+    <h2>✓ Already working: chats from your Firefox history</h2>
+    <p>KushumPulse automatically notices the ChatGPT, Claude and Gemini conversations you open in Firefox (their titles,
+      links and when you used them). Promising chats show up under <b>AI chats</b> in the cat's panel and the
+      dashboard, and the cat suggests turning them into projects. Chats linked to a project count as work on it.
+      Only those three sites are read, and nothing leaves this computer.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Install the KushumPulse extension (recommended)</h2>
+    <p>The extension adds the <b>full conversation text</b> (objectives, next steps and questions become project
+      fields and tasks), a toolbar box for <b>quick ideas</b>, and <b>right-click → Add to KushumPulse as an idea</b>.</p>
+    <div class="{{XPI_CLASS}}">
+      <p><a class="bookmarklet" href="/kushumpulse.xpi">🐾 Install KushumPulse in Firefox</a></p>
+      <p class="muted">Firefox asks for confirmation. Then click <b>Add</b>.</p>
+    </div>
+    <div class="{{NOXPI_CLASS}}">
+      <p class="muted">Release Firefox only keeps add-ons signed by Mozilla. Until the signed copy is ready, load it
+        for this Firefox session:</p>
+      <ol class="steps">
+        <li>Open <code class="mono">about:debugging#/runtime/this-firefox</code></li>
+        <li>Click <b>Load Temporary Add-on…</b> and pick <code class="mono">{{MANIFEST}}</code></li>
+        <li>It stays until Firefox restarts. The permanent, signed version: run
+          <code class="mono">~/.local/share/kushum/app/tools/sign_firefox.sh</code> (see the README).</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Bookmarklet (works without the extension)</h2>
+    <p>Drag this button to your bookmarks toolbar, then click it on a conversation to capture it with a preview:</p>
+    <p><a class="bookmarklet" id="bookmarklet" href="#">🐾 Capture to KushumPulse</a></p>
+    <p class="muted">It reads only the open conversation, and only when you click it.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Exported files or plain text</h2>
+    <p>Paste text on the <a href="/capture">capture page</a>, or import ChatGPT/Claude exports (<code class="mono">conversations.json</code>)
+      and Gemini Takeout files from the KushumPulse dashboard → <b>Import</b>.</p>
+  </div>
+  <footer class="muted">KushumPulse {{VERSION}} · everything stays on this computer</footer>
+</main>
+<script src="/static/setup.js"></script>
+</body>
+</html>

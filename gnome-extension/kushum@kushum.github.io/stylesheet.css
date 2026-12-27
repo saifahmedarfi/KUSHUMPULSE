@@ -1,0 +1,172 @@
+/* Kushum companion. Colours that depend on theme / opacity are set inline
+ * from companion.js (outer glass + inner glass cards); this file holds
+ * geometry, typography and the frosted-glass controls. Dark is the default;
+ * `.kushum-light` (on a card body) switches the controls for light themes. */
+
+.kushum-card { }
+.kushum-tint { border-radius: 34px; }
+
+/* ---- the floating cat (no background at all) ------------------------ */
+.kushum-float { background: none; border: none; }
+.kushum-float:focus .kushum-avatar { }
+.kushum-avatar { }
+.kushum-avatar-fallback { color: #f7f6f9; }
+.kushum-tail { }
+.kushum-alert { }
+.kushum-particle { color: #ffffff; font-weight: 800; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); }
+.kushum-particle-dark { color: #17171d; text-shadow: 0 0 3px rgba(255, 255, 255, 0.85); }
+.kushum-zzz { color: #f3f1fa; font-weight: 800; font-style: italic; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+
+/* ---- inner glass cards ---------------------------------------------- */
+.kushum-inner { border-radius: 24px; }
+.kushum-hero { padding: 14px 12px 14px 14px; }
+.kushum-now { padding: 14px 14px 14px 18px; }
+.kushum-list { padding: 6px 6px 6px 10px; }
+
+/* ---- hero ------------------------------------------------------------ */
+.kushum-panel-header { spacing: 14px; }
+.kushum-hero-disc {
+  width: 76px; height: 76px; border-radius: 38px;
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(255, 255, 255, 0.20); background-gradient-end: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.kushum-panel-headtext { spacing: 3px; }
+.kushum-hero-date { font-size: 12.5pt; font-weight: 300; }
+.kushum-panel-greeting { font-size: 17pt; font-weight: 700; }
+.kushum-panel-message { font-size: 9.5pt; }
+.kushum-stat-chip {
+  spacing: 6px; padding: 4px 12px 4px 8px; margin-top: 4px; border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.18); border: 1px solid rgba(255, 255, 255, 0.30);
+}
+.kushum-chip-fire { icon-size: 14px; }
+.kushum-stats { font-size: 8.6pt; font-weight: 600; }
+.kushum-personality-row { spacing: 5px; padding-top: 6px; }
+
+/* ---- now card ("In 10 mins · Cart revamp · Join Meeting") ------------ */
+.kushum-now-box { spacing: 10px; }
+.kushum-now-top { spacing: 12px; }
+.kushum-now-textbox { spacing: 2px; }
+.kushum-now-title { font-size: 10.5pt; font-weight: 800; }
+.kushum-now-text { font-size: 12pt; font-weight: 400; }
+.kushum-now-sub { font-size: 8.8pt; }
+.kushum-now-primary { }
+.kushum-bubble-actions { spacing: 6px; }
+
+/* ---- buttons -------------------------------------------------------- */
+.kushum-btn, .kushum-chip, .kushum-icon-btn, .kushum-action, .kushum-link, .kushum-check, .kushum-ask-send {
+  transition-duration: 120ms;
+}
+.kushum-btn {
+  padding: 7px 16px; border-radius: 999px; font-size: 9.5pt; font-weight: 700; color: #f7f6f9;
+  background-color: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.26);
+}
+.kushum-btn-primary {
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(255, 255, 255, 0.24); background-gradient-end: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.55); color: #ffffff;
+}
+.kushum-btn:hover, .kushum-chip:hover, .kushum-icon-btn:hover, .kushum-action:hover, .kushum-ask-send:hover {
+  background-color: rgba(255, 255, 255, 0.20);
+}
+.kushum-btn:active, .kushum-chip:active, .kushum-icon-btn:active, .kushum-action:active, .kushum-ask-send:active {
+  background-color: rgba(255, 255, 255, 0.30);
+}
+.kushum-btn:focus, .kushum-chip:focus, .kushum-icon-btn:focus, .kushum-action:focus, .kushum-ask-send:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+}
+.kushum-btn-box { spacing: 6px; }
+.kushum-btn-icon { icon-size: 14px; }
+.kushum-chip {
+  padding: 3px 11px; border-radius: 999px; font-size: 8.5pt; font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.kushum-chip:checked { background-color: rgba(255, 255, 255, 0.92); color: #1d1b22; border-color: rgba(255, 255, 255, 0.95); }
+.kushum-icon-btn { padding: 6px; border-radius: 999px; }
+.kushum-link { padding: 0; font-weight: 700; font-size: 10pt; }
+.kushum-link:hover { color: #ffffff; text-decoration: underline; }
+.kushum-check {
+  width: 16px; height: 16px; border-radius: 9px; margin: 2px 8px 0 2px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+}
+.kushum-check:hover { background-color: rgba(255, 255, 255, 0.3); }
+.kushum-check:checked { background-color: rgba(255, 255, 255, 0.95); }
+
+/* ---- panel ---------------------------------------------------------- */
+.kushum-panel-box { width: 408px; padding: 14px; spacing: 10px; }
+.kushum-sections { spacing: 4px; padding-right: 4px; }
+.kushum-section-title { font-size: 7.5pt; font-weight: 800; letter-spacing: 1px; padding-top: 8px; opacity: 0.6; }
+.kushum-row { spacing: 8px; padding: 5px 6px; border-radius: 14px; }
+.kushum-row:hover { background-color: rgba(255, 255, 255, 0.07); }
+.kushum-row-title { font-size: 9.5pt; }
+.kushum-row-sub { font-size: 8.3pt; opacity: 0.68; }
+.kushum-row-icon { icon-size: 14px; opacity: 0.8; padding-top: 2px; }
+.kushum-status-dot { width: 9px; height: 9px; border-radius: 5px; margin-top: 2px; }
+.kushum-empty { font-size: 9pt; opacity: 0.7; padding: 4px 6px; }
+.kushum-actions { padding: 0; }
+.kushum-action {
+  border-radius: 20px; padding: 9px 2px;
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(255, 255, 255, 0.12); background-gradient-end: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.kushum-action-box { spacing: 4px; }
+.kushum-action-icon { icon-size: 16px; }
+.kushum-action-label { font-size: 7.6pt; font-weight: 600; }
+
+/* ---- "ask anything" capture bar --------------------------------------- */
+.kushum-ask {
+  spacing: 8px; padding: 6px 8px 6px 6px; border-radius: 999px;
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(255, 255, 255, 0.13); background-gradient-end: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+}
+.kushum-ask-logo {
+  width: 40px; height: 40px; border-radius: 20px;
+  background-color: rgba(0, 0, 0, 0.20); border: 1px solid rgba(255, 255, 255, 0.30);
+}
+.kushum-ask-send {
+  width: 34px; height: 34px; border-radius: 17px; padding: 0;
+  background-color: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.kushum-entry {
+  border: none; background: none; box-shadow: none; padding: 6px 4px; font-size: 10.5pt;
+  caret-color: #ffffff; selected-color: #1d1b22; selection-background-color: rgba(255, 255, 255, 0.85);
+}
+.kushum-entry:focus { border: none; background: none; box-shadow: none; }
+.kushum-entry StLabel.hint-text { color: rgba(247, 246, 249, 0.6); }
+.kushum-capture-box { padding: 8px; }
+
+/* ---- light theme: same glass, dark ink -------------------------------- */
+.kushum-light .kushum-btn { color: #1d1b22; background-color: rgba(255, 255, 255, 0.45); border-color: rgba(29, 27, 34, 0.16); }
+.kushum-light .kushum-btn-primary {
+  background-gradient-start: rgba(29, 27, 34, 0.86); background-gradient-end: rgba(29, 27, 34, 0.76);
+  border-color: rgba(29, 27, 34, 0.9); color: #ffffff;
+}
+.kushum-light .kushum-chip { background-color: rgba(255, 255, 255, 0.45); border-color: rgba(29, 27, 34, 0.14); }
+.kushum-light .kushum-chip:checked { background-color: rgba(29, 27, 34, 0.88); color: #ffffff; border-color: rgba(29, 27, 34, 0.9); }
+.kushum-light .kushum-btn:hover, .kushum-light .kushum-chip:hover, .kushum-light .kushum-icon-btn:hover,
+.kushum-light .kushum-action:hover, .kushum-light .kushum-ask-send:hover { background-color: rgba(29, 27, 34, 0.10); }
+.kushum-light .kushum-btn:focus, .kushum-light .kushum-chip:focus, .kushum-light .kushum-icon-btn:focus,
+.kushum-light .kushum-action:focus, .kushum-light .kushum-ask-send:focus { box-shadow: inset 0 0 0 2px rgba(29, 27, 34, 0.5); }
+.kushum-light .kushum-link:hover { color: #000000; }
+.kushum-light .kushum-check { border-color: rgba(29, 27, 34, 0.6); }
+.kushum-light .kushum-check:checked { background-color: rgba(29, 27, 34, 0.85); }
+.kushum-light .kushum-row:hover { background-color: rgba(29, 27, 34, 0.06); }
+.kushum-light .kushum-stat-chip { background-color: rgba(255, 255, 255, 0.5); border-color: rgba(29, 27, 34, 0.14); }
+.kushum-light .kushum-hero-disc { background-gradient-start: rgba(255, 255, 255, 0.9); background-gradient-end: rgba(255, 255, 255, 0.5); border-color: rgba(29, 27, 34, 0.08); }
+.kushum-light .kushum-action { background-gradient-start: rgba(255, 255, 255, 0.7); background-gradient-end: rgba(255, 255, 255, 0.4); border-color: rgba(255, 255, 255, 0.95); }
+.kushum-light .kushum-ask { background-gradient-start: rgba(255, 255, 255, 0.75); background-gradient-end: rgba(255, 255, 255, 0.45); border-color: rgba(255, 255, 255, 0.95); }
+.kushum-light .kushum-ask-logo { background-color: rgba(29, 27, 34, 0.08); border-color: rgba(29, 27, 34, 0.08); }
+.kushum-light .kushum-ask-send { background-color: rgba(29, 27, 34, 0.85); color: #ffffff; border-color: rgba(29, 27, 34, 0.9); }
+.kushum-light .kushum-entry { caret-color: #1d1b22; selected-color: #ffffff; selection-background-color: rgba(29, 27, 34, 0.8); }
+.kushum-light .kushum-entry StLabel.hint-text { color: rgba(29, 27, 34, 0.5); }
+
+/* ---- right-click menu: same smoky glass -------------------------------- */
+.kushum-menu .popup-menu-content {
+  background-color: rgba(28, 26, 32, 0.94); border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 22px; padding: 8px;
+}
+.kushum-menu .popup-menu-item { border-radius: 14px; }
+
+.kushum-indicator-icon { icon-size: 18px; }

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="kushum-token" content="{{TOKEN}}">
+<meta name="kushum-port" content="{{PORT}}">
+<title>Capture to KushumPulse</title>
+<link rel="icon" href="/static/icon.png">
+<link rel="stylesheet" href="/static/capture.css">
+</head>
+<body>
+<div class="bg"></div>
+<main class="card">
+  <header>
+    <img class="cat" src="/static/icon.png" alt="Kushum">
+    <div>
+      <h1>Capture to KushumPulse</h1>
+      <p id="subtitle" class="muted">Review and edit before saving. Nothing leaves this computer.</p>
+    </div>
+    <span id="source" class="badge hidden"></span>
+  </header>
+
+  <section id="loading" class="center"><div class="spinner"></div><p class="muted" id="loading-text">Reading the conversation…</p></section>
+
+  <section id="paste" class="hidden">
+    <h2>Paste a conversation</h2>
+    <p class="muted">Paste any ChatGPT / Claude / Gemini conversation or notes. “User:” / “Assistant:” markers help but are optional.</p>
+    <div class="row">
+      <input id="paste-title" placeholder="Conversation title (optional)">
+      <input id="paste-url" placeholder="Conversation link (optional)">
+    </div>
+    <textarea id="paste-text" rows="14" placeholder="Paste here…"></textarea>
+    <div class="actions"><button id="paste-go" class="primary">Analyse</button></div>
+  </section>
+
+  <form id="form" class="hidden" autocomplete="off">
+    <div id="selection-note" class="note hidden">
+      Using only the text you selected. <button type="button" id="use-full" class="link">Use the whole conversation</button>
+    </div>
+    <label>Project name<input id="f-name" required maxlength="200"></label>
+    <div class="row3">
+      <label>Category<input id="f-category" list="cats" maxlength="60">
+        <datalist id="cats"><option>Research</option><option>Software</option><option>AI/ML</option><option>Writing</option><option>Business</option><option>Hardware</option><option>Learning</option><option>Personal</option><option>General</option></datalist></label>
+      <label>Priority<select id="f-priority"><option value="1">Low</option><option value="2" selected>Medium</option><option value="3">High</option><option value="4">Critical</option></select></label>
+      <label>Status<select id="f-status"><option value="idea">Idea</option><option value="planned">Planned</option><option value="in_progress">In Progress</option><option value="paused">Paused</option></select></label>
+    </div>
+    <label>Description<textarea id="f-description" rows="3"></textarea></label>
+    <p class="hint">Lists: one item per line.</p>
+    <div class="grid">
+      <label>Objectives<textarea id="f-objectives" rows="4"></textarea></label>
+      <label>Research questions<textarea id="f-research_questions" rows="4"></textarea></label>
+      <label>Methodology<textarea id="f-methodology" rows="4"></textarea></label>
+      <label>Technical requirements<textarea id="f-tech_requirements" rows="4"></textarea></label>
+      <label>Current progress<textarea id="f-progress" rows="4"></textarea></label>
+      <label>Unresolved questions<textarea id="f-open_questions" rows="4"></textarea></label>
+    </div>
+    <label>Next actionable tasks<textarea id="f-next_tasks" rows="5"></textarea></label>
+    <div class="row">
+      <label>Conversation link<input id="f-conversation_url" type="url" maxlength="2000"></label>
+      <label>Local project folder (optional)<input id="f-directory" placeholder="~/projects/my-idea" maxlength="1000"></label>
+    </div>
+    <div class="row">
+      <label>Deadline (optional)<input id="f-deadline" type="date"></label>
+      <label>Add to an existing project instead<select id="f-merge"><option value="">- Create a new project -</option></select></label>
+    </div>
+    <label>Personal notes<textarea id="f-notes" rows="2"></textarea></label>
+    <label class="check"><input type="checkbox" id="f-keep" checked> Keep a local copy of the conversation text (stored only in KushumPulse's database)</label>
+    <div class="actions">
+      <button type="button" id="btn-paste" class="ghost">Paste text instead</button>
+      <span class="spacer"></span>
+      <button type="button" id="btn-cancel" class="ghost">Cancel</button>
+      <button type="submit" id="btn-save" class="primary">Save to KushumPulse</button>
+    </div>
+  </form>
+
+  <section id="done" class="hidden center">
+    <img class="cat big happy" src="/static/icon.png" alt="">
+    <h2 id="done-title">Saved!</h2>
+    <p class="muted" id="done-text">KushumPulse will keep it alive for you.</p>
+    <div class="actions center"><button id="btn-close" class="primary">Close tab</button><button id="btn-another" class="ghost">Capture another</button></div>
+  </section>
+
+  <section id="error" class="hidden center">
+    <h2>Hmm…</h2>
+    <p id="error-text" class="muted"></p>
+    <div class="actions center"><button id="btn-error-paste" class="primary">Paste text instead</button></div>
+  </section>
+  <footer class="muted">KushumPulse {{VERSION}} · local only · <a href="/setup">setup</a></footer>
+</main>
+<script src="/static/capture.js"></script>
+</body>
+</html>

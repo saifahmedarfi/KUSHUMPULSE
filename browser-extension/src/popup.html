@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="page.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body class="popup">
+  <header class="glass hero">
+    <div class="disc"><img src="icons/icon-128.png" alt="" class="cat-sm"></div>
+    <div class="hero-text">
+      <div class="title">Kushum <span class="sep">|</span> <span id="today"></span></div>
+      <div class="name">KushumPulse</div>
+      <div class="chip"><span class="dot"></span><span id="health" class="muted small">checking…</span></div>
+    </div>
+  </header>
+
+  <section id="chat" class="glass" hidden>
+    <div class="label" id="chat-label">This conversation</div>
+    <div id="chat-status" class="status"></div>
+    <div class="row">
+      <button id="make" class="primary" hidden>Make it a project</button>
+      <button id="capture">Capture &amp; edit…</button>
+    </div>
+  </section>
+
+  <section id="perm" class="glass" hidden>
+    <p class="small">Allow KushumPulse on ChatGPT, Claude and Gemini so it can sync your chats automatically.</p>
+    <button id="grant" class="primary">Allow</button>
+  </section>
+
+  <section class="idea-box">
+    <label class="label" for="idea">Quick idea</label>
+    <div class="ask">
+      <img src="icons/icon-48.png" alt="" class="ask-logo">
+      <textarea id="idea" rows="2" placeholder="Capture an idea… (Ctrl+Enter)"></textarea>
+      <button id="save-idea" class="send" title="Save idea" aria-label="Save idea">↑</button>
+    </div>
+    <div id="idea-status" class="muted small"></div>
+  </section>
+
+  <footer>
+    <label class="switch"><input type="checkbox" id="autosync"> Auto-sync my ChatGPT, Claude &amp; Gemini chats</label>
+    <a href="#" id="options" class="small">Settings</a>
+  </footer>
+<script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KushumPulse is installed</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<main class="card">
+  <img src="icons/icon-128.png" alt="" class="cat">
+  <h1>KushumPulse is now in Firefox 🐾</h1>
+  <p>From now on, when you use <b>ChatGPT</b>, <b>Claude</b> or <b>Gemini</b> in Firefox, the conversation you
+    are reading syncs to KushumPulse on this computer automatically. KushumPulse links chats to your projects, counts
+    working in them as progress, and suggests turning promising chats into projects.</p>
+  <ul>
+    <li>Toolbar cat button (or <b>Alt+Shift+K</b>): quick idea box, chat status, “Make it a project”.</li>
+    <li>Select text anywhere → right-click → <b>Add to KushumPulse as an idea</b>.</li>
+    <li>You can switch auto-sync off in the toolbar popup at any time.</li>
+  </ul>
+  <div id="perm" hidden>
+    <p><b>One more step:</b> allow the extension on ChatGPT, Claude and Gemini.</p>
+    <div class="row"><button id="grant" class="primary">Allow on ChatGPT, Claude &amp; Gemini</button></div>
+  </div>
+  <p id="ok" class="muted" hidden>✓ Access to ChatGPT, Claude and Gemini is allowed.</p>
+  <p class="muted small">Private by design: data only goes to KushumPulse at 127.0.0.1 on this computer. No cookies,
+    passwords or accounts are read, and no other websites.</p>
+</main>
+<script src="welcome.js"></script>
+</body>
+</html>

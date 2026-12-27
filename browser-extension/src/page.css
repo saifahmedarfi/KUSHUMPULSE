@@ -1,0 +1,76 @@
+/* KushumPulse pages: smoky frosted glass, white type, pill buttons
+ * (same look as the desktop cat's panel). Light systems get milky glass. */
+:root {
+  color-scheme: dark light;
+  --bg: #1b191e;
+  --bg-glow-1: #5b4f49;
+  --bg-glow-2: #3a3442;
+  --fg: #f7f6f9;
+  --muted: rgba(247, 246, 249, .66);
+  --card-top: rgba(255, 255, 255, .14);
+  --card-bottom: rgba(255, 255, 255, .045);
+  --card-border: rgba(255, 255, 255, .20);
+  --btn: rgba(255, 255, 255, .08);
+  --btn-border: rgba(255, 255, 255, .26);
+  --btn-hover: rgba(255, 255, 255, .18);
+  --primary-top: rgba(255, 255, 255, .26);
+  --primary-bottom: rgba(255, 255, 255, .10);
+  --primary-border: rgba(255, 255, 255, .55);
+  --primary-fg: #fff;
+  --field: rgba(0, 0, 0, .18);
+  --ok: #7ee2a2;
+  --warn: #ffb27a;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #ecebf0; --bg-glow-1: #fbe8dc; --bg-glow-2: #dfe0f3;
+    --fg: #1d1b22; --muted: rgba(29, 27, 34, .62);
+    --card-top: rgba(255, 255, 255, .78); --card-bottom: rgba(255, 255, 255, .45); --card-border: rgba(255, 255, 255, .95);
+    --btn: rgba(255, 255, 255, .55); --btn-border: rgba(29, 27, 34, .16); --btn-hover: rgba(29, 27, 34, .08);
+    --primary-top: rgba(29, 27, 34, .88); --primary-bottom: rgba(29, 27, 34, .78); --primary-border: rgba(29, 27, 34, .9);
+    --primary-fg: #fff; --field: rgba(255, 255, 255, .6); --ok: #1f8f4e; --warn: #b54a00;
+  }
+}
+
+body {
+  font: 15px/1.5 system-ui, "Inter", "Cantarell", sans-serif; margin: 0; min-height: 100vh;
+  display: grid; place-items: center; color: var(--fg);
+  background:
+    radial-gradient(circle at 12% 0%, var(--bg-glow-1), transparent 55%),
+    radial-gradient(circle at 100% 100%, var(--bg-glow-2), transparent 60%),
+    var(--bg);
+}
+body.options { min-height: auto; padding: 16px; }
+.card, .glass {
+  border-radius: 28px; border: 1px solid var(--card-border);
+  background: linear-gradient(180deg, var(--card-top), var(--card-bottom));
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.card { max-width: 520px; padding: 28px 32px; }
+.cat { width: 92px; height: 92px; display: block; margin-bottom: 4px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .3)); }
+h1 { font-size: 1.45em; font-weight: 700; margin: 0 0 8px; }
+p, li { color: var(--fg); }
+.muted { color: var(--muted); }
+.small { font-size: .85em; }
+.row { display: flex; gap: 8px; margin: 14px 0 6px; flex-wrap: wrap; }
+a { color: var(--fg); }
+button {
+  font: inherit; font-weight: 700; padding: 8px 18px; border-radius: 999px; cursor: pointer; color: var(--fg);
+  border: 1px solid var(--btn-border); background: var(--btn); transition: background .12s, transform .12s;
+}
+button:hover { background: var(--btn-hover); }
+button:active { transform: scale(.97); }
+button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+button.primary {
+  background: linear-gradient(180deg, var(--primary-top), var(--primary-bottom));
+  border-color: var(--primary-border); color: var(--primary-fg);
+}
+button:disabled { opacity: .5; cursor: default; }
+input {
+  font: inherit; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--btn-border); width: 7em;
+  margin-left: 8px; background: var(--field); color: var(--fg);
+}
+code { background: var(--field); padding: 1px 6px; border-radius: 6px; }
+.ok { color: var(--ok); }
+.warn { color: var(--warn); }

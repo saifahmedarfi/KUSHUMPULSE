@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# build output (install.sh rebuilds these)
+browser-extension/build/
+gnome-extension/*/schemas/gschemas.compiled
+
+# local tool state
+.claude/
+.reanimate/

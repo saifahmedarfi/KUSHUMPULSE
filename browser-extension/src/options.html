@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KushumPulse options</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body class="options">
+<main class="card">
+  <h1>KushumPulse</h1>
+  <p class="muted">Click the cat button (or right-click → “Capture to KushumPulse”, or Alt+Shift+K) on a ChatGPT,
+    Claude or Gemini conversation. You'll get an editable preview before anything is saved.</p>
+  <label>KushumPulse capture port <input id="port" type="number" min="1025" max="65535"></label>
+  <div class="row"><button id="save" class="primary">Save</button><button id="test">Test connection</button></div>
+  <p id="status" class="muted"></p>
+  <p class="muted small">Privacy: the extension only reads a page when you ask it to, and only sends it to
+    KushumPulse on this computer (127.0.0.1). No cookies, passwords or accounts are accessed.</p>
+</main>
+<script src="options.js"></script>
+</body>
+</html>
