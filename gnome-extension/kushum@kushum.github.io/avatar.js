@@ -226,6 +226,10 @@ class KushumCatAvatar extends St.Widget {
                 .map(n => fileIcon(this._themeDir, n)).filter(Boolean);
         }
 
+        // fire sprinkles that pass behind the head (the rest go in front, in this.sparks)
+        this.sparksBack = box();
+        this.floater.add_child(this.sparksBack);
+
         // 4 body: tail, face, transient effects
         this.body = box();
         this.body.set_pivot_point(0.5, 0.5);
@@ -242,6 +246,7 @@ class KushumCatAvatar extends St.Widget {
             }
         }
         this._faceLayer = box();
+        this._faceLayer.set_pivot_point(0.5, 0.58);
         this.body.add_child(this._faceLayer);
         this._loadFrames(spritesDir);
         // particles and 'z's (cleared whenever an animation restarts)
@@ -524,8 +529,12 @@ export class Animator {
             this._sequence(this._seq('notification') ?? steps, () => this._sequence(steps ?? [], done));
             this._bounce(2);
             this._swish(3, 18, 170);
-            this.sprinkleFire(14);
-            this.boost(3200);
+            this._pop();
+            this.sprinkleFire(12);
+            this._fxAfter(900, () => this.sprinkleFire(10));
+            this._fxAfter(1900, () => this.sprinkleFire(8));
+            this.glitterBurst(8);
+            this.boost(3800);
             this._avatar.pulseBadge();
             break;
         case 'happy':
@@ -618,12 +627,16 @@ export class Animator {
         if (this._base === 'notification') {
             this._bounce(1, 5);
             this._swish(2, 14, 200);
-            this.sprinkleFire(6);
-            this.glitterBurst(4);
-            this._avatar.pulseBadge();
             this._repeats++;
-            if (this._repeats >= (st.repeat ?? 4))
-                return;     // a few gentle nudges, then calm down
+            const eager = this._repeats <= (st.repeat ?? 4);
+            this.sprinkleFire(eager ? 9 : 6);
+            this.glitterBurst(eager ? 5 : 3);
+            this._avatar.pulseBadge();
+            if (!eager) {
+                // a few lively nudges first, then a calmer one every so often until it's answered
+                this._after(full ? rand(14000, 20000) : rand(22000, 30000), () => this._microTick());
+                return;
+            }
         } else if (full && Math.random() < 0.25 && this._base !== 'sleepy') {
             this._breathe(1.03, 1300, 1500);
         }
@@ -860,6 +873,10 @@ export class Animator {
                 a.tail.remove_all_transitions();
                 a.tail.rotation_angle_z = this._tailRest;
             }
+            if (a._faceLayer) {
+                a._faceLayer.remove_all_transitions();
+                a._faceLayer.set_scale(1, 1);
+            }
             for (const c of a.fx.get_children()) {
                 c.remove_all_transitions();
                 c.destroy();
@@ -883,6 +900,17 @@ export class Animator {
                 run(i + 1);
         };
         run(0);
+    }
+
+    _pop() {
+        const f = this._avatar?._faceLayer;
+        if (!f || this._level === 'off')
+            return;
+        const k = this._level === 'full' ? 1.16 : 1.08;
+        ease(f, {
+            scale_x: k, scale_y: k, duration: 180, mode: Clutter.AnimationMode.EASE_OUT_BACK,
+            onComplete: () => ease(f, {scale_x: 1, scale_y: 1, duration: 520, mode: Clutter.AnimationMode.EASE_OUT_ELASTIC}),
+        });
     }
 
     _breathe(scale, up, down) {
@@ -989,33 +1017,39 @@ export class Animator {
         const size = av.size;
         const offset = Math.floor(Math.random() * 2);
         for (let i = 0; i < count; i++) {
-            this._fxAfter(i * rand(35, 85), () => {
+            this._fxAfter(i * rand(45, 95), () => {
                 const {gicon, spark} = av.fireIcons[(i + offset) % av.fireIcons.length];
-                const ps = Math.round(size * (spark ? rand(0.14, 0.2) : rand(0.24, 0.34)));
+                const ps = Math.round(size * (spark ? rand(0.2, 0.28) : rand(0.36, 0.5)));
                 const p = new St.Icon({gicon, icon_size: ps});
-                av.sparks.add_child(p);
-                // spread over the top and both sides of the head
-                const ang = -Math.PI / 2 + ((i / count) * 2 - 1) * Math.PI * 0.72 + rand(-0.2, 0.2);
-                const r = rand(0.5, 0.64);
+                // every third flame passes behind the head, the others in front of it
+                const layer = (!spark && i % 3 === 1 && av.sparksBack) ? av.sparksBack : av.sparks;
+                layer.add_child(p);
+                // a ring over the top and both sides of the head, a little outside it
+                const ang = -Math.PI / 2 + ((i / count) * 2 - 1) * Math.PI * 0.78 + rand(-0.18, 0.18);
+                const r = layer === av.sparks ? rand(0.6, 0.76) : rand(0.38, 0.5);
                 const x0 = size / 2 + Math.cos(ang) * size * r - ps / 2;
                 const y0 = size * 0.56 + Math.sin(ang) * size * r - ps * 0.8;
                 p.set_position(Math.round(x0), Math.round(y0));
                 p.set_pivot_point(0.5, 0.9);
                 p.set({opacity: 0, scale_x: 0.2, scale_y: 0.2});
                 ease(p, {
-                    opacity: 255, scale_x: 1, scale_y: 1, duration: 240, mode: Clutter.AnimationMode.EASE_OUT_BACK,
+                    opacity: 255, scale_x: 1, scale_y: 1, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_BACK,
                     onComplete: () => ease(p, {
-                        translation_y: -size * (full ? rand(0.26, 0.48) : 0.18),
-                        translation_x: Math.cos(ang) * size * rand(0.06, 0.18),
-                        opacity: 0, scale_x: 0.5, scale_y: 0.5,
-                        duration: rand(850, 1250), mode: Clutter.AnimationMode.EASE_IN_QUAD,
-                        onComplete: () => p.destroy(),
+                        // hover for a moment, then drift up and fade
+                        scale_x: 1.06, scale_y: 0.94, duration: rand(380, 560), mode: Clutter.AnimationMode.EASE_IN_OUT_SINE,
+                        onComplete: () => ease(p, {
+                            translation_y: -size * (full ? rand(0.34, 0.6) : 0.22),
+                            translation_x: Math.cos(ang) * size * rand(0.08, 0.2),
+                            opacity: 0, scale_x: 0.55, scale_y: 0.55,
+                            duration: rand(1300, 1900), mode: Clutter.AnimationMode.EASE_IN_QUAD,
+                            onComplete: () => p.destroy(),
+                        }),
                     }),
                 });
                 if (full) {
                     // flicker: sway like a little flame
-                    ease(p, {rotation_angle_z: rand(8, 14) * (Math.random() < 0.5 ? -1 : 1), duration: 170,
-                        mode: Clutter.AnimationMode.EASE_IN_OUT_SINE, repeatCount: 5, autoReverse: true});
+                    ease(p, {rotation_angle_z: rand(8, 14) * (Math.random() < 0.5 ? -1 : 1), duration: 180,
+                        mode: Clutter.AnimationMode.EASE_IN_OUT_SINE, repeatCount: 9, autoReverse: true});
                 }
             });
         }
