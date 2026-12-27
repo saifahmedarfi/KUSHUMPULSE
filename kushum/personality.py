@@ -8,6 +8,8 @@ from .schedule_util import local
 
 MESSAGES = {
     "gentle": {
+        "check_in": ["Just checking in. How is {project} going?", "A gentle nudge: {project} could use ten minutes today.",
+                     "Thinking of {project}. Next up: {task}."],
         "chat_return": ["You keep coming back to “{title}” in {platform} ({visits}). Want me to track it as a project?",
                         "“{title}” in {platform} seems important to you ({visits}). Make it a project?"],
         "chat_followup": ["You started “{title}” in {platform} {when}. Want me to keep it alive as a project?",
@@ -46,6 +48,8 @@ MESSAGES = {
         "welcome_back": ["Welcome back{name}!", "There you are!"],
     },
     "strict": {
+        "check_in": ["Check-in: {project}. Next task: {task}. Do it now.", "Status check. {project} needs progress. Start: {task}.",
+                     "Still on track with {project}? Prove it. {task}."],
         "chat_return": ["“{title}” ({platform}): opened {visits}. That's a project. Track it."],
         "chat_followup": ["“{title}” ({platform}, {when}): plan or noise? Decide now.",
                           "You planned “{title}” in {platform} {when}. Make it a project or drop it."],
@@ -78,6 +82,9 @@ MESSAGES = {
         "welcome_back": ["Back. Let's work."],
     },
     "chaotic": {
+        "check_in": ["Hi. It's me again. {project}. Do the thing: {task}.", "*taps screen* {project}? Hello? Anyone?",
+                     "Random check-in! {project} misses you. I'm only slightly dramatic.",
+                     "I sat on {project}'s folder to keep it warm. Your turn: {task}."],
         "chat_return": ["You've opened “{title}” in {platform} {visits}. It's basically your roommate now. Make it a project?"],
         "chat_followup": ["“{title}”. {platform}. {when}. You brainstormed it and then ghosted it. Classic.",
                           "Remember “{title}” from {platform}? It remembers you. Make it a project already."],
@@ -120,7 +127,7 @@ EVENT_MOOD = {
     "start_working": "happy", "stop_working": "idle", "task_done": "happy", "project_done": "celebrate",
     "ignored": "idle", "new_project": "curious", "idea_captured": "happy", "snoozed": "idle",
     "dismissed": "idle", "late_night": "sleep", "welcome_back": "happy",
-    "chat_followup": "notification", "chat_return": "notification", "chat_detected": "curious", "chat_imported": "happy",
+    "check_in": "notification", "chat_followup": "notification", "chat_return": "notification", "chat_detected": "curious", "chat_imported": "happy",
 }
 
 _last = {}

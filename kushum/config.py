@@ -48,8 +48,8 @@ DEFAULTS = {
     "quiet_hours": {"enabled": True, "start": "23:00", "end": "08:00"},
     "night": {"enabled": True, "start": "00:30", "end": "06:30"},
     "notifications": {
-        # 'auto': companion bubble when the shell extension is running,
-        # desktop notification otherwise. 'both' / 'bubble' / 'system'.
+        # 'auto': desktop notification, plus the cat's fire and "!" when the
+        # shell extension is running. 'both' / 'bubble' (cat only) / 'system'.
         "mode": "auto",
         "sound": False,
         "urgent_system_notification": True,   # deadlines also go to the tray

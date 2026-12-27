@@ -487,8 +487,10 @@ class Service:
               "project": self._project_brief(project) if project else None,
               "timeout": self.cfg["limits"]["bubble_timeout_seconds"]}
         mode = self.cfg["notifications"]["mode"]
+        # The desktop cat only shows fire and a "!" (no text), so in 'auto' every
+        # reminder is also a real GNOME notification you can read and answer.
         bubble = mode in ("both", "bubble") or (mode == "auto" and self.companion_present)
-        system = mode in ("both", "system") or (mode == "auto" and not self.companion_present) or \
+        system = mode in ("both", "system", "auto") or \
             (urgent and self.cfg["notifications"]["urgent_system_notification"])
         if bubble:
             self.emit_event(ev)
@@ -738,6 +740,8 @@ class Service:
             nid = a.get("notification_id")
             if nid:
                 s.set_notification_status(int(nid), status, until)
+                if self.notifier:
+                    self.notifier.withdraw(int(nid))    # answered from the cat: clear the banner
 
         result = {"ok": True}
         if name == "hello":
@@ -799,6 +803,8 @@ class Service:
             s.meta_set("paused_until", t + minutes * 60)
             for n in s.unanswered_notifications():
                 s.set_notification_status(n["id"], "snoozed", t + minutes * 60)
+                if self.notifier:
+                    self.notifier.withdraw(n["id"])
             self.react("snoozed", when="in " + humanize_delta(minutes * 60))
         elif name == "resume_all":
             s.meta_set("paused_until", 0)
@@ -809,6 +815,8 @@ class Service:
         elif name == "dismiss_all":
             for n in s.unanswered_notifications():
                 s.set_notification_status(n["id"], "dismissed")
+                if self.notifier:
+                    self.notifier.withdraw(n["id"])
         elif name == "ignored":
             n = s.get_notification(int(a["notification_id"])) if a.get("notification_id") else None
             if n and n["status"] == "shown":

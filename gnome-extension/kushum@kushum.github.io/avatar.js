@@ -61,6 +61,7 @@ class KushumCatAvatar extends St.Widget {
         this._current = 'base';
         this.tail = null;
         this.alert = null;
+        this.alertCount = null;
 
         if (opts.floating) {
             const gicon = fileIcon(this._themeDir, 'tail');
@@ -90,8 +91,18 @@ class KushumCatAvatar extends St.Widget {
             const gicon = fileIcon(this._themeDir, 'alert');
             if (gicon) {
                 const as = Math.round(size * ALERT.size);
-                this.alert = new St.Icon({gicon, icon_size: as, reactive: true, visible: false,
-                    style_class: 'kushum-alert'});
+                // the bubble and its unread-count badge pop in and out together
+                this.alert = new St.Widget({width: as, height: as, reactive: true, visible: false,
+                    layout_manager: new Clutter.FixedLayout(), style_class: 'kushum-alert'});
+                this.alert.add_child(new St.Icon({gicon, icon_size: as}));
+                const d = Math.max(16, Math.round(size * 0.15));
+                this.alertCount = new St.Label({style_class: 'kushum-alert-count', visible: false,
+                    y_align: Clutter.ActorAlign.CENTER,
+                    style: `font-size: ${Math.round(d * 0.62)}px; min-width: ${d}px; height: ${d}px; ` +
+                        `border-radius: ${Math.round(d / 2)}px;`});
+                this.alertCount.clutter_text.x_align = Clutter.ActorAlign.CENTER;
+                this.alertCount.set_position(Math.round(as * 0.70), Math.round(-as * 0.06));
+                this.alert.add_child(this.alertCount);
                 this.alert.set_position(Math.round(size * ALERT.x), Math.round(size * ALERT.y));
                 this.alert.set_pivot_point(0.8, 0.9);
                 this.add_child(this.alert);
@@ -142,10 +153,14 @@ class KushumCatAvatar extends St.Widget {
         return this._current;
     }
 
-    // the glass "!" bubble: pops in, shrinks away
-    setAlert(on, animate = true) {
+    // the glass "!" bubble: pops in, shrinks away. count > 0 adds a badge
+    // with the number of unread reminders.
+    setAlert(on, animate = true, count = 0) {
         const a = this.alert;
-        if (!a || on === a._wanted)
+        if (!a)
+            return;
+        this._setCount(on ? count : 0, animate && on === a._wanted);
+        if (on === a._wanted)
             return;
         a._wanted = on;
         a.remove_all_transitions();
@@ -160,6 +175,32 @@ class KushumCatAvatar extends St.Widget {
             a.ease({opacity: 0, scale_x: 0.5, scale_y: 0.5, duration: 200, mode: Clutter.AnimationMode.EASE_IN_QUAD,
                 onComplete: () => a.hide()});
         }
+    }
+
+    _setCount(count, bump) {
+        const c = this.alertCount;
+        if (!c)
+            return;
+        const text = count > 9 ? '9+' : String(count);
+        if (count <= 0) {
+            c.hide();
+            c._count = 0;
+            return;
+        }
+        const changed = c._count !== count;
+        c._count = count;
+        c.text = text;
+        c.show();
+        if (bump && changed && this.mapped) {
+            c.set_pivot_point(0.5, 0.5);
+            c.remove_all_transitions();
+            c.set({scale_x: 1.45, scale_y: 1.45});
+            c.ease({scale_x: 1, scale_y: 1, duration: 260, mode: Clutter.AnimationMode.EASE_OUT_BACK});
+        }
+    }
+
+    get badgeCount() {
+        return this.alertCount?.visible ? this.alertCount._count : 0;
     }
 
     get alertShown() {

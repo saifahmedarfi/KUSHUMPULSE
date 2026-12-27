@@ -65,7 +65,7 @@ These are real screenshots from the extension, taken in a sandboxed test session
 | Feature | What you get |
 |---|---|
 | **Floats, and stays out of the way** | Only Kushum's head and tail sit on the desktop: no window, no background, no floating text. Drag them anywhere and the spot is remembered. Hover and they lean in a little. |
-| **Nudges you back to stalled work** | The reminder engine watches for projects you've stopped touching and nudges you, gently. Three personalities set the tone: Gentle, Strict and Chaotic. Quiet hours are respected. |
+| **Nudges you back to stalled work** | The reminder engine watches for projects you've stopped touching and nudges you with a desktop notification while Kushum sprinkles fire and counts what's unread. Three personalities set the tone and the pace: Gentle sticks to your settings, Strict checks in twice as often and repeats what you ignored, Chaotic pokes you at random every hour or two. Quiet hours are respected. |
 | **Shows you what's next** | Click Kushum for the glass panel: today's greeting, the one thing to do now with a Start button, your active projects, and shortcuts for tasks, history, folders and settings. |
 | **Catches ideas before they vanish** | Super+Shift+I opens a small idea bar over whatever you're doing. Enter saves, Esc closes. |
 | **Picks up your AI chats** | From Firefox history it finds the ChatGPT, Claude and Gemini conversations you keep revisiting and suggests making them projects. The optional add-on brings in the chat itself, so a new project starts with objectives and next tasks already filled in. |

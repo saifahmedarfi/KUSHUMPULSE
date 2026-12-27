@@ -110,8 +110,9 @@ class SettingsPage(Adw.NavigationPage):
 
         g = Adw.PreferencesGroup(title="Companion")
         self.combo(g, "Personality", "personality", ["gentle", "strict", "chaotic"],
-                   ["Gentle cat: calm and encouraging", "Strict cat: direct and persistent",
-                    "Chaotic cat: sarcastic and playful"])
+                   ["Gentle cat: calm, nudges as often as your settings say",
+                    "Strict cat: direct, twice as frequent, repeats ignored reminders",
+                    "Chaotic cat: sarcastic, very frequent, random check-ins"])
         name = Adw.EntryRow(title="Cat's name", text=self.cfg["companion_name"])
         name.connect("changed", lambda e: self.set("companion_name", e.get_text().strip() or "Kushum"))
         g.add(name)
@@ -199,7 +200,7 @@ class SettingsPage(Adw.NavigationPage):
 
         g = Adw.PreferencesGroup(title="Notifications")
         self.combo(g, "Delivery", "notifications.mode", ["auto", "bubble", "system", "both"],
-                   ["Cat bubble (desktop notification if the cat is off)", "Cat bubble only",
+                   ["Desktop notification + the cat's fire and \"!\"", "Cat only (fire and \"!\", no banner)",
                     "Desktop notifications only", "Both"])
         self.switch(g, "Urgent reminders also as desktop notification", "notifications.urgent_system_notification",
                     "Deadlines and overdue tasks")

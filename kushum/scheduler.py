@@ -6,9 +6,10 @@ expires), and global rate limits / quiet hours defer rather than drop. That
 makes notification loops impossible by construction.
 """
 import os
+import time
 from datetime import datetime, timedelta
 
-from . import log
+from . import cadence, log
 from .schedule_util import in_window, window_end, next_boundary, parse_hm, local, at_time
 
 L = log.get("scheduler")
@@ -19,7 +20,7 @@ DAILY_GRACE = 6 * 3600       # a missed daily session still fires within 6 h
 
 KIND_RANK = {"overdue": 90, "task_overdue": 85, "deadline_soon": 80, "task_due": 75, "custom": 70,
              "daily_session": 50, "inactive_2": 40, "inactive_1": 30, "absent": 20,
-             "chat_followup": 15}
+             "chat_followup": 15, "check_in": 10}
 CHAT_GAP = 6 * 3600         # at most one "turn this chat into a project?" every 6 hours
 CHAT_RECENT = 14 * 86400
 
@@ -53,7 +54,12 @@ def dir_mtime(path):
 class Engine:
     def __init__(self, store, get_cfg):
         self.store = store
-        self.get_cfg = get_cfg
+        self._raw_cfg = get_cfg
+        self.started = int(time.time())
+
+    def get_cfg(self):
+        # the personality decides how often Kushum speaks up (see cadence.py)
+        return cadence.apply(self._raw_cfg())
 
     # -- candidates -----------------------------------------------------
     def _fresh(self, key):
@@ -178,17 +184,79 @@ class Engine:
         if rc.get("chat_followup_enabled", True) and not in_session:
             self._chat_followup(out, wakes, t, rc["chat_followup_hours"] * 3600)
 
+        # 7) repeats of unanswered reminders (strict and chaotic only)
+        self._repeats(out, wakes, t, {c["key"] for c in out})
+
+        # 8) regular check-in about the top project, at the personality's pace
+        if not in_session:
+            self._check_in(out, wakes, t, projects)
+
         if in_session:
             # focus: only time-critical things interrupt a running session
             out = [c for c in out if c["event"] in ("overdue", "task_overdue", "deadline_soon", "task_due", "custom")]
         return out
 
+    def _repeats(self, out, wakes, t, taken):
+        every, most = cadence.repeat_rule(self._raw_cfg())
+        if not every:
+            return
+        s = self.store
+        for n in s.conn.execute(
+                "SELECT * FROM notifications WHERE status IN ('shown','ignored') AND kind NOT IN ('reaction','check_in') "
+                "AND created_at >= ? AND times_shown <= ?", (t - cadence.REPEAT_WINDOW, most)):
+            n = dict(n)
+            if n["dedupe_key"] in taken or not self._still_relevant(n, t):
+                continue
+            due = n["shown_at"] + every
+            if due > t:
+                wakes.append(due)
+                continue
+            out.append({"key": n["dedupe_key"], "event": n["kind"], "level": n["level"],
+                        "project_id": n["project_id"], "task_id": n["task_id"],
+                        "reminder_id": n["reminder_id"], "refire": True, "repeat": True})
+
+    def _still_relevant(self, n, t):
+        """A repeat must not resurrect a reminder the world has moved past."""
+        key, s = n["dedupe_key"], self.store
+        p = s.get_project(n["project_id"], with_tasks=False) if n["project_id"] else None
+        if n["project_id"] and (not p or p["status"] in ("completed", "archived")):
+            return False
+        if key.startswith("inact:"):
+            # inact:<project>:<level>:<last activity> - stale once you worked on it
+            return bool(p) and str(p["last_activity_at"]) == key.rsplit(":", 1)[1]
+        if key.startswith("daily:"):
+            return key == f"daily:{local(t).date().isoformat()}"
+        if key.startswith(("taskdue:", "taskover:")) and n["task_id"]:
+            task = s.get_task(n["task_id"])
+            return bool(task) and not task["done"]
+        if key.startswith("chat:"):
+            c = s.conn.execute("SELECT status FROM conversations WHERE id=?", (int(key.split(":")[1]),)).fetchone()
+            return bool(c) and c[0] == "inbox"
+        return True
+
+    def _check_in(self, out, wakes, t, projects):
+        active = [p for p in projects if p["status"] in ("in_progress", "planned", "paused")]
+        if not active:
+            return
+        base = self.store.conn.execute(
+            "SELECT MAX(shown_at) FROM notifications WHERE kind != 'reaction'").fetchone()[0] or self.started
+        due = base + cadence.checkin_interval(self._raw_cfg(), base)
+        if due > t:
+            wakes.append(due)
+            return
+        key = f"checkin:{due}"
+        if self._fresh(key):
+            top = self.store.list_projects(statuses=("in_progress", "planned", "paused"), sort="smart", limit=1)
+            pid = top[0]["id"] if top else active[0]["id"]
+            out.append({"key": key, "event": "check_in", "level": 1, "priority": 1, "project_id": pid})
+
     def _chat_followup(self, out, wakes, t, after):
         from .chats import looks_like_project
         s = self.store
         last = s.conn.execute("SELECT MAX(shown_at) FROM notifications WHERE kind='chat_followup'").fetchone()[0]
-        if last and t - last < CHAT_GAP:
-            wakes.append(last + CHAT_GAP)
+        gap = cadence.chat_gap(self._raw_cfg()) or CHAT_GAP
+        if last and t - last < gap:
+            wakes.append(last + gap)
             return
         best, next_due = None, None
         for c in s.conn.execute("SELECT id, title, platform, first_seen, last_visit, project_score, visit_days "

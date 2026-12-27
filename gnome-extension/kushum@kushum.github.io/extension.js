@@ -219,7 +219,7 @@ export default class KushumExtension extends Extension {
                         visible: comp.pillActor.visible, mapped: comp.pillActor.mapped, expanded: comp.expanded,
                         connected: this._backend.connected, title: comp._titleText, subtitle: comp._subtitleText,
                         attention: comp._attentionEvent?.message ?? null, now: comp._nowEvent?.message ?? null,
-                        alert: comp._avatar.alertShown, unread: comp._unread, mood: comp._animator.mood,
+                        alert: comp._avatar.alertShown, badge: comp._avatar.badgeCount, unread: comp._unread, mood: comp._animator.mood,
                         frame: comp._avatar.frame, faceSize: comp._avatar.size, overflow: comp._overflow(),
                         blur: !!comp._panelCard.glass, nowTitle: comp._nowTitle.text, nowText: comp._nowText.text,
                         settingsX: this._settings.get_int('position-x'), settingsY: this._settings.get_int('position-y')};

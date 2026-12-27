@@ -27,6 +27,7 @@ class Notifier:
             self.conn.signal_unsubscribe(s)
 
     def notify(self, db_id, summary, body, actions=(), urgent=False, sound=False):
+        self.withdraw(db_id)                # a repeat replaces the earlier banner
         acts = []
         for key, label in actions:
             acts += [key, label]
@@ -49,6 +50,14 @@ class Notifier:
 
         self.conn.call(NAME, PATH, NAME, "Notify", params, GLib.VariantType("(u)"),
                        Gio.DBusCallFlags.NONE, 5000, None, done)
+
+    def withdraw(self, db_id):
+        """Close the desktop notification(s) shown for this reminder, if any."""
+        for nid, did in list(self.map.items()):
+            if did == db_id and db_id:
+                self.map.pop(nid, None)
+                self.conn.call(NAME, PATH, NAME, "CloseNotification", GLib.Variant("(u)", (nid,)), None,
+                               Gio.DBusCallFlags.NONE, 3000, None, None)
 
     def _on_action(self, conn, sender, path, iface, signal, params, data):
         nid, action = params.unpack()

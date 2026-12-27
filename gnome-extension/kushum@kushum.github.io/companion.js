@@ -847,6 +847,9 @@ export class Companion {
         this.setSpritesDir(state.sprites_dir);
         this._setTitle(state.title || '', state.subtitle || '');
         this._unread = state.unread || 0;
+        // answered somewhere else (GNOME banner, dashboard): drop the waiting "!"
+        if (this._unread === 0 && this._attentionEvent?.type === 'reminder')
+            this._clearAttention();
         this._syncAlert();
         if (!this._animatorBusyWithReminder())
             this._animator.setMood(state.mood === 'notification' ? 'notification' : state.mood === 'sleep' ? 'sleep' : 'idle');
@@ -862,7 +865,7 @@ export class Companion {
     }
 
     _syncAlert(animate = true) {
-        this._avatar.setAlert(!!this._attentionEvent || this._unread > 0, animate);
+        this._avatar.setAlert(!!this._attentionEvent || this._unread > 0, animate, this._unread);
     }
 
     _renderPersonality() {
