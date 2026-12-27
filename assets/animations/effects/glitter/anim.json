@@ -1,0 +1,16 @@
+{
+  "effect": "glitter",
+  "frames": 24,
+  "frame_ms": 80,
+  "runtime": {
+    "every_ms": [
+      650,
+      1500
+    ],
+    "reduced_every_ms": [
+      3500,
+      6500
+    ],
+    "burst": 10
+  }
+}

@@ -18,15 +18,15 @@ case "${1:-}" in
 start)
   SIZE="${2:-1920x1200}"
   "$0" stop >/dev/null 2>&1 || true
-  rm -rf "$T"; mkdir -p "$T"/{config,data,state,runtime,kdata,kconfig}
+  rm -rf "$T"; mkdir -p "$T"/{config,cache,data,state,runtime,kdata,kconfig}
   chmod 700 "$T/runtime"
   EXT="$T/data/gnome-shell/extensions/$UUID"
   mkdir -p "$EXT"
-  cp -r "$ROOT/gnome-extension/$UUID/." "$EXT/"
-  mkdir -p "$EXT/sprites"; cp "$ROOT"/assets/sprites/*.png "$EXT/sprites/"
+  python3 "$ROOT/tools/bundle_extension.py" "$ROOT/gnome-extension/$UUID" "$EXT" >/dev/null
+  mkdir -p "$EXT/sprites"; cp "$ROOT"/assets/sprites/*.png "$ROOT"/assets/sprites/*.json "$EXT/sprites/"
   glib-compile-schemas "$EXT/schemas"
   cat > "$(envfile)" <<EOF
-export XDG_CONFIG_HOME="$T/config" XDG_DATA_HOME="$T/data" XDG_RUNTIME_DIR="$T/runtime" XDG_STATE_HOME="$T/state"
+export XDG_CONFIG_HOME="$T/config" XDG_CACHE_HOME="$T/cache" XDG_DATA_HOME="$T/data" XDG_RUNTIME_DIR="$T/runtime" XDG_STATE_HOME="$T/state"
 export KUSHUM_DATA_DIR="$T/kdata" KUSHUM_CONFIG_DIR="$T/kconfig" KUSHUM_STATE_DIR="$T/state/kushum"
 export KUSHUM_DEV=1 PYTHONPATH="$ROOT"
 unset WAYLAND_DISPLAY DISPLAY

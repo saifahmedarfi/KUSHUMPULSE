@@ -1,0 +1,13 @@
+{
+  "effect": "fire",
+  "frames": 24,
+  "frame_ms": 80,
+  "runtime": {
+    "flames": 5,
+    "flicker_ms": [
+      620,
+      1050
+    ],
+    "notify_boost": 1.25
+  }
+}

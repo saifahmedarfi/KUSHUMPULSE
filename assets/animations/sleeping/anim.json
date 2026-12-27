@@ -1,0 +1,15 @@
+{
+  "state": "sleeping",
+  "description": "Asleep: eyes closed, slow breathing, floating z's.",
+  "sequences": [
+    "sleep_breath"
+  ],
+  "steps": [
+    [
+      "sleep",
+      900
+    ]
+  ],
+  "frame_size": 256,
+  "total_ms": 900
+}

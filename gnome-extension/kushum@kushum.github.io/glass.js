@@ -13,6 +13,7 @@ import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
+import {typeName} from './typeid.js';
 
 const MASK_DECL = 'uniform vec2 kushum_size; uniform float kushum_radius;';
 const MASK_CODE = `
@@ -23,7 +24,7 @@ const MASK_CODE = `
     cogl_color_out *= clamp(0.5 - d, 0.0, 1.0);
 `;
 
-export const RoundedMaskEffect = GObject.registerClass(
+export const RoundedMaskEffect = GObject.registerClass({GTypeName: typeName('KushumRoundedMaskEffect')},
 class KushumRoundedMaskEffect extends Shell.GLSLEffect {
     _init(params) {
         super._init(params);
@@ -42,7 +43,7 @@ class KushumRoundedMaskEffect extends Shell.GLSLEffect {
     }
 });
 
-export const GlassLayer = GObject.registerClass(
+export const GlassLayer = GObject.registerClass({GTypeName: typeName('KushumGlassLayer')},
 class KushumGlassLayer extends St.Widget {
     _init(radius = 26) {
         super._init({

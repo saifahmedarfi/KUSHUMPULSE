@@ -20,7 +20,7 @@ DAILY_GRACE = 6 * 3600       # a missed daily session still fires within 6 h
 
 KIND_RANK = {"overdue": 90, "task_overdue": 85, "deadline_soon": 80, "task_due": 75, "custom": 70,
              "daily_session": 50, "inactive_2": 40, "inactive_1": 30, "absent": 20,
-             "chat_followup": 15, "check_in": 10}
+             "chat_followup": 15, "chat_digest": 12, "check_in": 10}
 CHAT_GAP = 6 * 3600         # at most one "turn this chat into a project?" every 6 hours
 CHAT_RECENT = 14 * 86400
 
@@ -184,6 +184,11 @@ class Engine:
         if rc.get("chat_followup_enabled", True) and not in_session:
             self._chat_followup(out, wakes, t, rc["chat_followup_hours"] * 3600)
 
+        # 6b) digest of AI chats found in Firefox since the last digest, at the personality's pace
+        if rc.get("chat_followup_enabled", True) and not in_session and \
+                not any(c["event"] == "chat_followup" for c in out):
+            self._chat_digest(out, wakes, t)
+
         # 7) repeats of unanswered reminders (strict and chaotic only)
         self._repeats(out, wakes, t, {c["key"] for c in out})
 
@@ -229,6 +234,9 @@ class Engine:
         if key.startswith(("taskdue:", "taskover:")) and n["task_id"]:
             task = s.get_task(n["task_id"])
             return bool(task) and not task["done"]
+        if key.startswith("chatdigest:"):
+            conv = s.get_conversation(int(key.rsplit(":", 1)[1]))
+            return bool(conv) and conv["status"] == "inbox"
         if key.startswith("chat:"):
             c = s.conn.execute("SELECT status FROM conversations WHERE id=?", (int(key.split(":")[1]),)).fetchone()
             return bool(c) and c[0] == "inbox"
@@ -279,6 +287,33 @@ class Engine:
                         "conversation_id": c["id"]})
         elif next_due:
             wakes.append(next_due)
+
+    def _chat_digest(self, out, wakes, t):
+        """New or reopened ChatGPT/Gemini/Claude chats since the last digest, in one nudge.
+
+        The Firefox watcher keeps the conversations table current; this turns what it
+        found into a regular, paced notification (gentle every 6 h at most, strict 4 h,
+        chaotic 2 h), naming the most promising chat so it can become a project."""
+        s = self.store
+        last = s.conn.execute("SELECT MAX(shown_at) FROM notifications "
+                              "WHERE kind IN ('chat_digest','chat_followup')").fetchone()[0]
+        gap = cadence.chat_gap(self._raw_cfg()) or CHAT_GAP
+        if last and t - last < gap:
+            wakes.append(last + gap)
+            return
+        mark = int(s.meta_get("chat_digest_mark", "0") or 0)
+        rows = [dict(r) for r in s.conn.execute(
+            "SELECT id, title, platform, last_visit, visit_days, project_score FROM conversations "
+            "WHERE status='inbox' AND last_visit > ? AND last_visit >= ?", (mark, t - CHAT_RECENT))]
+        if not rows:
+            return                      # the next Firefox scan with news calls reschedule()
+        top = max(rows, key=lambda c: (bool(c["title"]), c["project_score"] or 0, c["visit_days"] or 0,
+                                       c["last_visit"]))
+        newest = max(c["last_visit"] for c in rows)
+        key = f"chatdigest:{newest}:{top['id']}"
+        if self._fresh(key):
+            out.append({"key": key, "event": "chat_digest", "level": 1, "priority": 1,
+                        "conversation_id": top["id"], "chat_ids": [c["id"] for c in rows], "mark": newest})
 
     def _deadline(self, out, wakes, t, warn, due, soon_prefix, over_key, soon_event, over_event, **extra):
         if t >= due:

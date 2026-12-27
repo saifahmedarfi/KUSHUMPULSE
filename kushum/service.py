@@ -24,6 +24,11 @@ from .notifier import Notifier  # noqa: E402
 from .scheduler import Engine  # noqa: E402
 
 
+def digest_conv_id(key):
+    """Conversation named by a chat_digest notification key (chatdigest:<mark>:<conversation>)."""
+    return int(key.rsplit(":", 1)[1])
+
+
 def chats_id_from(cand):
     """Conversation id of a chat_followup candidate (also works for snoozed re-fires)."""
     if cand.get("conversation_id"):
@@ -424,6 +429,24 @@ class Service:
                 ctx["title"] = chats.display_title(conv)
                 ctx["platform"] = chats.PLATFORM_LABEL.get(conv["platform"], "AI")
                 ctx["when"] = humanize_ago(conv["first_seen"], t)
+        if cand["event"] == "chat_digest":
+            ids = cand.get("chat_ids")
+            if ids:
+                q = ",".join("?" * len(ids))
+                rows = self.store.conn.execute(
+                    f"SELECT platform, COUNT(*) FROM conversations WHERE id IN ({q}) GROUP BY platform "
+                    "ORDER BY COUNT(*) DESC", ids).fetchall()
+            else:                       # a repeat: summarise what is still waiting
+                rows = self.store.conn.execute(
+                    "SELECT platform, COUNT(*) FROM conversations WHERE status='inbox' AND last_visit >= ? "
+                    "GROUP BY platform ORDER BY COUNT(*) DESC", (t - 14 * 86400,)).fetchall()
+            n = sum(c for _p, c in rows)
+            ctx["chats"] = f"{n} new AI chat" + ("" if n == 1 else "s")
+            ctx["breakdown"] = ", ".join(f"{c} {chats.PLATFORM_LABEL.get(pf, pf)}" for pf, c in rows)
+            conv = self.store.get_conversation(digest_conv_id(cand["key"]))
+            if conv:
+                ctx["title"] = chats.display_title(conv)
+                ctx["platform"] = chats.PLATFORM_LABEL.get(conv["platform"], "AI")
         if cand["event"] in ("daily_session", "absent") and "project" not in ctx:
             top = self.top_project()
             ctx["project"] = top["name"] if top else "your projects"
@@ -451,6 +474,17 @@ class Service:
                         self.store.set_notification_status(n["id"], "expired")
                 return
             cand["conversation"] = {"id": conv["id"], "title": chats.display_title(conv), "platform": conv["platform"]}
+        if cand["event"] == "chat_digest":
+            conv = self.store.get_conversation(digest_conv_id(cand["key"]))
+            if not conv or conv["status"] != "inbox":
+                if cand.get("refire"):
+                    n = self.store.notification_by_key(cand["key"])
+                    if n:
+                        self.store.set_notification_status(n["id"], "expired")
+                return
+            cand["conversation"] = {"id": conv["id"], "title": chats.display_title(conv), "platform": conv["platform"]}
+            if cand.get("mark"):
+                self.store.meta_set("chat_digest_mark", cand["mark"])
         ctx, project = self._ctx_for(cand, t)
         say_event = cand["event"]
         if say_event == "chat_followup":
@@ -481,6 +515,9 @@ class Service:
         conv = None
         if cand["event"] == "chat_followup":
             conv = cand.get("conversation") or {"id": chats_id_from(cand)}
+            actions = ["make_project", "snooze", "dismiss"]
+        elif cand["event"] == "chat_digest":
+            conv = cand.get("conversation") or {"id": digest_conv_id(cand["key"])}
             actions = ["make_project", "snooze", "dismiss"]
         ev = {"type": "reminder", "id": nid, "event": cand["event"], "mood": mood, "message": message,
               "urgent": urgent, "actions": actions, "conversation": conv,
@@ -513,6 +550,9 @@ class Service:
             self.action("start_project", {"id": n["project_id"], "notification_id": nid})
         elif action == "make_project" and n["dedupe_key"].startswith("chat:"):
             self.action("chat_to_project", {"conversation_id": int(n["dedupe_key"].split(":")[1]),
+                                            "notification_id": nid})
+        elif action == "make_project" and n["dedupe_key"].startswith("chatdigest:"):
+            self.action("chat_to_project", {"conversation_id": digest_conv_id(n["dedupe_key"]),
                                             "notification_id": nid})
         elif action == "snooze":
             self.action("snooze", {"notification_id": nid})
@@ -895,8 +935,13 @@ class Service:
                 self.react("welcome_back")
         elif name == "test_reminder":
             top = self.top_project()
-            msg = self.say("inactive_2" if top else "greet_empty", project=top["name"] if top else "",
-                           days="3 days", task=(top or {}).get("first_task") or "")
+            if a.get("project_id"):                 # optional: a specific project for the test
+                top = s.get_project(int(a["project_id"]), False) or top
+            elif a.get("message"):                  # a custom message about no particular project
+                top = None
+            msg = a.get("message") or self.say("inactive_2" if top else "greet_empty",
+                                               project=top["name"] if top else "",
+                                               days="3 days", task=(top or {}).get("first_task") or "")
             nid = s.record_notification(f"test:{t}:{os.getpid()}", "custom", msg, self.cfg["personality"],
                                         project_id=top["id"] if top else None, at=t)
             self._deliver(nid, {"event": "custom", "project_id": top["id"] if top else None},

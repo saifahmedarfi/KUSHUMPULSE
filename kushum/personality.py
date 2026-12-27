@@ -10,6 +10,8 @@ MESSAGES = {
     "gentle": {
         "check_in": ["Just checking in. How is {project} going?", "A gentle nudge: {project} could use ten minutes today.",
                      "Thinking of {project}. Next up: {task}."],
+        "chat_digest": ["{chats} since I last looked ({breakdown}). “{title}” caught my eye. Worth keeping as a project?",
+                        "You've been busy with your AIs: {breakdown}. Shall we turn “{title}” into a project?"],
         "chat_return": ["You keep coming back to “{title}” in {platform} ({visits}). Want me to track it as a project?",
                         "“{title}” in {platform} seems important to you ({visits}). Make it a project?"],
         "chat_followup": ["You started “{title}” in {platform} {when}. Want me to keep it alive as a project?",
@@ -50,6 +52,8 @@ MESSAGES = {
     "strict": {
         "check_in": ["Check-in: {project}. Next task: {task}. Do it now.", "Status check. {project} needs progress. Start: {task}.",
                      "Still on track with {project}? Prove it. {task}."],
+        "chat_digest": ["{chats} ({breakdown}). Triage them, starting with “{title}”.",
+                        "AI inbox: {breakdown}. Decide on “{title}” now."],
         "chat_return": ["“{title}” ({platform}): opened {visits}. That's a project. Track it."],
         "chat_followup": ["“{title}” ({platform}, {when}): plan or noise? Decide now.",
                           "You planned “{title}” in {platform} {when}. Make it a project or drop it."],
@@ -85,6 +89,8 @@ MESSAGES = {
         "check_in": ["Hi. It's me again. {project}. Do the thing: {task}.", "*taps screen* {project}? Hello? Anyone?",
                      "Random check-in! {project} misses you. I'm only slightly dramatic.",
                      "I sat on {project}'s folder to keep it warm. Your turn: {task}."],
+        "chat_digest": ["Chat avalanche! {breakdown}. “{title}” is waving at me. Project it?",
+                        "{chats} ({breakdown}) and not one project from them. “{title}”, maybe?"],
         "chat_return": ["You've opened “{title}” in {platform} {visits}. It's basically your roommate now. Make it a project?"],
         "chat_followup": ["“{title}”. {platform}. {when}. You brainstormed it and then ghosted it. Classic.",
                           "Remember “{title}” from {platform}? It remembers you. Make it a project already."],
@@ -127,7 +133,7 @@ EVENT_MOOD = {
     "start_working": "happy", "stop_working": "idle", "task_done": "happy", "project_done": "celebrate",
     "ignored": "idle", "new_project": "curious", "idea_captured": "happy", "snoozed": "idle",
     "dismissed": "idle", "late_night": "sleep", "welcome_back": "happy",
-    "check_in": "notification", "chat_followup": "notification", "chat_return": "notification", "chat_detected": "curious", "chat_imported": "happy",
+    "check_in": "notification", "chat_followup": "notification", "chat_digest": "notification", "chat_return": "notification", "chat_detected": "curious", "chat_imported": "happy",
 }
 
 _last = {}

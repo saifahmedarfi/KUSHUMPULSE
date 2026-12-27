@@ -1,0 +1,35 @@
+{
+  "state": "curious",
+  "description": "",
+  "sequences": [
+    "curious"
+  ],
+  "steps": [
+    [
+      "ears_both_soft",
+      40
+    ],
+    [
+      "look_left_ears",
+      600
+    ],
+    [
+      "ears_both",
+      160
+    ],
+    [
+      "look_right_ears",
+      600
+    ],
+    [
+      "ear_left",
+      160
+    ],
+    [
+      "base",
+      400
+    ]
+  ],
+  "frame_size": 256,
+  "total_ms": 1960
+}

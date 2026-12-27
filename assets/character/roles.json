@@ -1,0 +1,16 @@
+{
+  "roles": {
+    "base": "11.png",
+    "sleepy": "8.png",
+    "closed": "10.png",
+    "sleep": "1.png",
+    "happy": "2.png",
+    "look_left": "4.png",
+    "look_right": "3.png",
+    "ears_perked": "5.png",
+    "ear_left": "7.png",
+    "ear_right": "6.png"
+  },
+  "motion_reference": "9.gif",
+  "note": "Cut-out expression images of Kushum (source of truth for her look)."
+}

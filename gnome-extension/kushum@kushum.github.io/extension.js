@@ -19,14 +19,16 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {Backend} from './backend.js';
 import {Companion} from './companion.js';
+import {typeName} from './typeid.js';
+import {freshPath} from './spritecache.js';
 
-const Indicator = GObject.registerClass(
+const Indicator = GObject.registerClass({GTypeName: typeName('KushumIndicator')},
 class KushumIndicator extends PanelMenu.Button {
     _init(companion, iconPath) {
         super._init(0.0, 'KushumPulse', false);
         this._companion = companion;
         const gicon = GLib.file_test(iconPath, GLib.FileTest.EXISTS)
-            ? Gio.FileIcon.new(Gio.File.new_for_path(iconPath))
+            ? Gio.FileIcon.new(Gio.File.new_for_path(freshPath(iconPath)))
             : Gio.ThemedIcon.new('face-smile-big-symbolic');
         this.add_child(new St.Icon({gicon, style_class: 'system-status-icon kushum-indicator-icon'}));
         this.refresh();
@@ -51,8 +53,51 @@ const CONTROL_IFACE = `<node><interface name="io.github.kushum.Companion1">
   <method name="ToggleHidden"/>
   <method name="TogglePanel"/>
   <method name="QuickCapture"/>
+  <method name="Reload">
+    <arg type="s" direction="out" name="token"/>
+  </method>
   <property name="Hidden" type="b" access="read"/>
 </interface></node>`;
+
+// Swap the running extension for a freshly imported copy of the installed
+// extension.js (same approach as the Looking Glass hot-swap used for the very
+// first update; see tools/live-ui-update.sh). The installed extension.js is a
+// single bundled file, so everything shell-side is reloaded. If the new copy
+// fails to enable, the previous one is put back.
+async function liveReload(uuid, token) {
+    const manager = Main.extensionManager;
+    const ext = manager.lookup(uuid);
+    if (!ext?.stateObj)
+        throw new Error('extension not loaded');
+    const file = Gio.File.new_for_path(`${ext.path}/extension.js`);
+    const module = await import(`${file.get_uri()}?reload=${token}`);
+    const next = new module.default({...ext.metadata, dir: ext.dir, path: ext.path});
+    const prev = ext.stateObj;
+    const order = [...manager._extensionOrder];
+    const active = ext.state;
+    await manager._callExtensionDisable(uuid);
+    const inactive = ext.state;
+    ext.stateObj = next;
+    // the manager catches enable() errors itself and marks the extension ERROR,
+    // so check the state rather than rely on an exception
+    let failure = null;
+    try {
+        await manager._callExtensionEnable(uuid);
+    } catch (e) {
+        failure = e.message;
+    }
+    if (failure || ext.state !== active) {
+        failure ??= `${ext.error || 'enable failed'}`;
+        ext.stateObj = prev;
+        ext.state = inactive;
+        ext.error = '';
+        await manager._callExtensionEnable(uuid);
+        throw new Error(`new version did not enable (${failure}); previous version restored`);
+    }
+    if (manager._extensionOrder.join() !== order.join())
+        manager._extensionOrder.splice(0, manager._extensionOrder.length, ...order);
+    console.log(`[kushum] live reload ${token} ok`);
+}
 
 export default class KushumExtension extends Extension {
     enable() {
@@ -120,6 +165,18 @@ export default class KushumExtension extends Extension {
                 c()?.togglePanel();
             },
             QuickCapture: () => c()?.quickCapture(),
+            // Live update without logging out: re-import the installed extension.js
+            // under a fresh URL (so the ES module cache is bypassed) and swap the
+            // running instance for the new one. tools/live-ui-update.sh calls this.
+            Reload: () => {
+                const token = `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+                GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                    liveReload(this.uuid, token).catch(e =>
+                        console.error(`[kushum] live reload ${token} failed: ${e.message}\n${e.stack}`));
+                    return GLib.SOURCE_REMOVE;
+                });
+                return token;
+            },
             get Hidden() {
                 return !!c()?.isHiddenByUser();
             },

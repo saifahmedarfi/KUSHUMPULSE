@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "about": "Kushum's animation script. Each sequence is a list of [frame, milliseconds]; frame names are the PNGs in assets/sprites. tools/make_character.py renders every state into frames, a spritesheet and a preview GIF, and copies this file next to the sprites so the GNOME Shell extension plays exactly these timings.",
+  "states": {
+    "idle": {
+      "description": "Awake and floating. Between pauses Kushum picks one micro-animation at random.",
+      "micro": {"blink": 34, "double_blink": 8, "glance_left": 12, "glance_right": 12, "ear_twitch_left": 7, "ear_twitch_right": 7, "reference_cycle": 6, "curious_peek": 6, "happy_squint": 8},
+      "pause_ms": [2400, 6200]
+    },
+    "working": {
+      "description": "A work session is running: calm, slower blinks, the occasional thoughtful glance.",
+      "micro": {"slow_blink": 55, "glance_left": 15, "glance_right": 15, "ear_twitch_right": 15},
+      "pause_ms": [4200, 9000]
+    },
+    "sleepy": {
+      "description": "Drowsy: heavy lids, slow blinks, before falling asleep.",
+      "micro": {"sleepy_blink": 70, "sleepy_nod": 30},
+      "pause_ms": [2600, 4800],
+      "rest_frame": "blink_half"
+    },
+    "sleeping": {
+      "description": "Asleep: eyes closed, slow breathing, floating z's.",
+      "micro": {"sleep_breath": 100},
+      "pause_ms": [4200, 5600],
+      "rest_frame": "sleep"
+    },
+    "notification": {
+      "description": "Something is waiting: periodic perks of the ears until it is answered.",
+      "micro": {"perk": 100},
+      "pause_ms": [5000, 8000],
+      "repeat": 4
+    }
+  },
+  "sequences": {
+    "blink": [["blink_soft", 40], ["blink_half", 45], ["blink_deep", 40], ["blink", 85], ["blink_deep", 40], ["blink_half", 45], ["blink_soft", 40], ["base", 0]],
+    "double_blink": [["blink_half", 45], ["blink", 80], ["blink_half", 45], ["base", 150], ["blink_half", 45], ["blink", 80], ["blink_half", 45], ["base", 0]],
+    "slow_blink": [["blink_soft", 80], ["blink_half", 120], ["blink_deep", 90], ["blink", 380], ["blink_deep", 90], ["blink_half", 120], ["blink_soft", 80], ["base", 0]],
+    "glance_left": [["look_left_soft", 60], ["look_left", 1100], ["look_left_soft", 60], ["base", 0]],
+    "glance_right": [["look_right_soft", 60], ["look_right", 1100], ["look_right_soft", 60], ["base", 0]],
+    "ear_twitch_left": [["ear_left_soft", 45], ["ear_left", 120], ["ear_left_soft", 45], ["base", 70], ["ear_left_soft", 45], ["ear_left", 90], ["ear_left_soft", 45], ["base", 0]],
+    "ear_twitch_right": [["ear_right_soft", 45], ["ear_right", 120], ["ear_right_soft", 45], ["base", 70], ["ear_right_soft", 45], ["ear_right", 90], ["ear_right_soft", 45], ["base", 0]],
+    "reference_cycle": [["base", 500], ["blink_half", 100], ["blink_ear_right", 300], ["blink_half", 100], ["base", 100], ["look_right_soft", 60], ["look_right", 340], ["look_right_soft", 60], ["base", 100], ["blink_half", 200], ["happy", 400], ["blink_half", 200], ["base", 0]],
+    "curious_peek": [["ears_both_soft", 50], ["ears_both", 260], ["look_left_ears", 700], ["ears_both", 140], ["look_right_ears", 700], ["ears_both_soft", 60], ["base", 0]],
+    "happy_squint": [["happy_soft", 60], ["happy", 900], ["happy_soft", 60], ["base", 0]],
+    "sleepy_blink": [["blink_deep", 160], ["blink", 900], ["blink_deep", 160], ["blink_half", 0]],
+    "sleepy_nod": [["blink_deep", 200], ["sleep", 1400], ["blink_deep", 260], ["blink_half", 0]],
+    "sleep_breath": [["sleep", 0]],
+    "perk": [["ears_both_soft", 50], ["ears_both", 420], ["ears_both_soft", 50], ["base", 0]],
+
+    "attention": [["ears_both_soft", 40], ["ears_both", 220], ["base", 80], ["ear_left", 120], ["base", 70], ["ear_right", 120], ["ears_both", 260], ["ears_both_soft", 50], ["base", 0]],
+    "notification": [["blink_half", 40], ["base", 60], ["ears_both_soft", 40], ["ears_both", 600], ["ears_both_soft", 60], ["base", 0]],
+    "happy": [["happy_soft", 50], ["happy", 700], ["happy_ears", 500], ["happy", 400], ["happy_soft", 60], ["base", 0]],
+    "celebrate": [["happy_soft", 40], ["happy_ears", 900], ["happy", 500], ["happy_ears", 900], ["happy_soft", 60], ["base", 0]],
+    "curious": [["ears_both_soft", 40], ["look_left_ears", 600], ["ears_both", 160], ["look_right_ears", 600], ["ear_left", 160], ["base", 0]],
+    "wake_up": [["sleep", 300], ["blink", 200], ["blink_deep", 120], ["blink_half", 260], ["blink", 120], ["blink_half", 120], ["blink_soft", 90], ["ears_both", 300], ["ears_both_soft", 60], ["base", 0]],
+    "fall_asleep": [["blink_soft", 120], ["blink_half", 600], ["blink_deep", 300], ["blink_half", 400], ["blink_deep", 400], ["blink", 500], ["sleep", 0]]
+  },
+  "transitions": {
+    "sleeping->idle": "wake_up",
+    "sleeping->working": "wake_up",
+    "sleeping->notification": "wake_up",
+    "idle->sleeping": "fall_asleep",
+    "working->sleeping": "fall_asleep"
+  },
+  "effects": {
+    "fire": {"flames": 5, "flicker_ms": [620, 1050], "notify_boost": 1.25},
+    "glitter": {"every_ms": [650, 1500], "reduced_every_ms": [3500, 6500], "burst": 10},
+    "glow": {"breath_ms": 2600, "opacity": [120, 185], "notify_opacity": 235}
+  }
+}

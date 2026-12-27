@@ -219,7 +219,9 @@ class SettingsPage(Adw.NavigationPage):
                     "Titles, links and when you opened them. No setup needed")
         self.switch(g, "Accept auto-sync from the Firefox extension", "capture.auto_sync",
                     "Full conversation text while you use the sites")
-        self.switch(g, "Suggest turning promising chats into projects", "reminders.chat_followup_enabled")
+        self.switch(g, "Notify me about my AI chats", "reminders.chat_followup_enabled",
+                    "A regular digest of new ChatGPT, Gemini and Claude chats, paced by the personality, "
+                    "plus suggestions to turn promising ones into projects")
         self.spin(g, "Suggest after (hours)", "reminders.chat_followup_hours", 1, 24 * 14)
         row = Adw.ActionRow(title="Firefox extension", subtitle="Install KushumPulse in Firefox")
         b = Gtk.Button(label="Set up", valign=Gtk.Align.CENTER)

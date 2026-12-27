@@ -28,7 +28,13 @@ UNIT_DIR="$CONF/systemd/user"
 UNIT="kushum-pulse.service"
 EXT_DIR="$DATA/gnome-shell/extensions/$UUID"
 START=1
-[[ "${1:-}" == "--no-start" ]] && START=0
+KEEP_BACKEND=0
+for a in "$@"; do
+    case "$a" in
+        --no-start) START=0 ;;
+        --keep-backend) KEEP_BACKEND=1 ;;   # used by tools/live-ui-update.sh when no Python changed
+    esac
+done
 
 say()  { printf '\033[1;35m🐾 %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m⚠  %s\033[0m\n' "$*" >&2; }
@@ -70,7 +76,7 @@ else
 fi
 
 # ---------------------------------------------------------------- stop old backend
-if systemctl --user is-active --quiet "$UNIT" 2>/dev/null; then
+if [[ $KEEP_BACKEND -eq 0 ]] && systemctl --user is-active --quiet "$UNIT" 2>/dev/null; then
     say "Stopping running backend for the update"
     systemctl --user stop "$UNIT" || true
 fi
@@ -82,7 +88,8 @@ chmod 700 "$DATA/kushum"
 rm -rf "$APP.new"
 mkdir -p "$APP.new"
 tar -C "$SRC" --exclude='__pycache__' --exclude='*.pyc' --exclude='.pytest_cache' \
-    -cf - kushum assets tools/make_sprites.py tools/sign_firefox.sh install.sh uninstall.sh README.md 2>/dev/null \
+    --exclude='assets/animations' --exclude='assets/character' \
+    -cf - kushum assets tools/make_sprites.py tools/bundle_extension.py tools/live-ui-update.sh tools/sign_firefox.sh install.sh uninstall.sh README.md 2>/dev/null \
     | tar -C "$APP.new" -xf -
 echo "$MARK" > "$APP.new/.kushum-install"
 rm -rf "$APP.old"
@@ -204,9 +211,10 @@ EOF
 if [[ -n "$SHELL_MAJOR" ]]; then
     say "Installing the desktop cat (GNOME Shell extension)"
     rm -rf "$EXT_DIR.new"
+    # one bundled extension.js, so a live reload refreshes all shell-side code
+    $PY "$SRC/tools/bundle_extension.py" "$SRC/gnome-extension/$UUID" "$EXT_DIR.new" >/dev/null
     mkdir -p "$EXT_DIR.new/sprites"
-    cp -r "$SRC/gnome-extension/$UUID/." "$EXT_DIR.new/"
-    cp "$APP"/assets/sprites/*.png "$EXT_DIR.new/sprites/"
+    cp "$APP"/assets/sprites/*.png "$APP"/assets/sprites/*.json "$EXT_DIR.new/sprites/"
     # compatibility: declare the running GNOME version if it is newer than the tested list
     $PY - "$EXT_DIR.new/metadata.json" "$SHELL_MAJOR" <<'EOF'
 import json, sys
@@ -245,7 +253,9 @@ if [[ -e "$CONF/kushum/autostart-disabled" ]]; then
 else
     systemctl --user enable "$UNIT" >/dev/null 2>&1 || warn "could not enable $UNIT"
 fi
-if [[ $START -eq 1 ]]; then
+if [[ $KEEP_BACKEND -eq 1 ]] && systemctl --user is-active --quiet "$UNIT"; then
+    say "Backend left running (no backend changes)"
+elif [[ $START -eq 1 ]]; then
     rm -f "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/kushum-quit"
     systemctl --user restart "$UNIT"
     sleep 1.5
@@ -267,5 +277,6 @@ echo "   • Firefox setup (chat sync + ideas): http://127.0.0.1:47321/setup"
 if [[ -n "$SHELL_MAJOR" && $LOADED -eq 0 ]]; then
     echo
     warn "GNOME Shell loads new extensions only at login: log out and back in once to see the cat."
+    echo "   (Or, without logging out: tools/live-ui-update.sh)"
     echo "   (Reminders already work as desktop notifications until then.)"
 fi

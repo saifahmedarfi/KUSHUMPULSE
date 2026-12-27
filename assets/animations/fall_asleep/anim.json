@@ -1,0 +1,39 @@
+{
+  "state": "fall_asleep",
+  "description": "",
+  "sequences": [
+    "fall_asleep"
+  ],
+  "steps": [
+    [
+      "blink_soft",
+      120
+    ],
+    [
+      "blink_half",
+      600
+    ],
+    [
+      "blink_deep",
+      300
+    ],
+    [
+      "blink_half",
+      400
+    ],
+    [
+      "blink_deep",
+      400
+    ],
+    [
+      "blink",
+      500
+    ],
+    [
+      "sleep",
+      400
+    ]
+  ],
+  "frame_size": 256,
+  "total_ms": 2720
+}

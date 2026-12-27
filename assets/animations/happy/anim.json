@@ -1,0 +1,35 @@
+{
+  "state": "happy",
+  "description": "",
+  "sequences": [
+    "happy"
+  ],
+  "steps": [
+    [
+      "happy_soft",
+      50
+    ],
+    [
+      "happy",
+      700
+    ],
+    [
+      "happy_ears",
+      500
+    ],
+    [
+      "happy",
+      400
+    ],
+    [
+      "happy_soft",
+      60
+    ],
+    [
+      "base",
+      400
+    ]
+  ],
+  "frame_size": 256,
+  "total_ms": 2110
+}

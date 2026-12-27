@@ -1,0 +1,52 @@
+{
+  "state": "notification",
+  "description": "Something is waiting: periodic perks of the ears until it is answered.",
+  "sequences": [
+    "notification",
+    "perk"
+  ],
+  "steps": [
+    [
+      "blink_half",
+      40
+    ],
+    [
+      "base",
+      60
+    ],
+    [
+      "ears_both_soft",
+      40
+    ],
+    [
+      "ears_both",
+      600
+    ],
+    [
+      "ears_both_soft",
+      60
+    ],
+    [
+      "base",
+      400
+    ],
+    [
+      "ears_both_soft",
+      50
+    ],
+    [
+      "ears_both",
+      420
+    ],
+    [
+      "ears_both_soft",
+      50
+    ],
+    [
+      "base",
+      400
+    ]
+  ],
+  "frame_size": 256,
+  "total_ms": 2120
+}

@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Build the animated README hero (docs/hero.svg).
 
-Input: docs/kushum-vector.svg, a colour vector trace of Kushum's cut-out head
-(assets/sprites/base.png traced with vtracer, "photo" preset, 512 x 512).
+Input: docs/kushum-vector.svg and docs/kushum-vector-blink.svg, colour vector
+traces of Kushum's cartoon face (the base and blink frames from
+tools/make_character.py rendered at 512 x 512, traced with vtracer defaults).
 Outputs, each one self-contained SVG with CSS animations (GitHub renders those
 in <img>, but never loads files an SVG links to, so images are embedded):
   docs/hero.svg      Kushum floating, blinking and swishing their tail,
-                     black-and-white flames, sparkles, the glass "!" bubble,
+                     violet flames behind them, black-and-white flames,
+                     glitter, the "! 3" notification badge,
                      and floating glass UI cards (drawn as vectors).
   docs/showcase.svg  the real UI (docs/shots/*.png, screenshots from the
                      headless test shell, tools/devshell.sh) floating over
@@ -29,12 +31,10 @@ FONT = "'Inter','Segoe UI','Helvetica Neue',Arial,sans-serif"
 HEAD = 250                      # head size on the canvas
 HX, HY = 475, 150               # head top-left
 K = HEAD / 512.0
-# eyes in trace units (from the photo geometry, see tools/make_sprites.py)
-EYES = [(161.8, 301.4, 40, 37), (324.6, 317.6, 40, 37)]
 
 
-def head_paths():
-    svg = open(os.path.join(DOCS, "kushum-vector.svg")).read()
+def head_paths(name="kushum-vector.svg"):
+    svg = open(os.path.join(DOCS, name)).read()
     body = svg[svg.index(">", svg.index("<svg")) + 1:svg.rindex("</svg>")]
     return re.sub(r"\s*\n\s*", "", body)
 
@@ -91,6 +91,7 @@ def chip(x, y, w, label, on=False):
 
 def build():
     head = head_paths()
+    head_blink = head_paths("kushum-vector-blink.svg")
     tail_base = (HX + 405 * K, HY + 430 * K)
 
     # --- floating UI cards -------------------------------------------------
@@ -137,10 +138,14 @@ def build():
     ]), "float d", -2.2)
 
     # --- Kushum ------------------------------------------------------------
-    eyelids = "".join(
-        f'<ellipse class="lid" cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#2c2b30"/>'
-        f'<path class="lid" d="M{x - rx} {y}Q{x} {y + ry * 0.9} {x + rx} {y}" stroke="#141317" stroke-width="5" fill="none"/>'
-        for x, y, rx, ry in EYES)
+    # violet flames behind the head, like the companion's fire layer
+    tongues = "".join(
+        f'<g transform="translate({HX + dx} {HY + dy}) rotate({rot}) scale({sc})"><g class="bf" style="animation-delay:{dl}s">'
+        f'<path d="M0 0C-34 0-46-30-38-56C-32-74-18-84-14-104C-6-90-4-80-2-70C4-96 14-112 30-124C24-100 36-84 40-62C46-34 32 0 0 0Z" '
+        f'fill="url(#{"flameDark" if dark else "flameLight"})" stroke="#ffffff" stroke-opacity="{.75 if dark else .0}" stroke-width="3"/></g></g>'
+        for dx, dy, rot, sc, dl, dark in [
+            (84, 98, -18, 0.72, 0.0, True), (112, 64, -8, 1.15, 0.35, False), (160, 58, 4, 1.25, 0.7, False),
+            (204, 70, 16, 1.1, 0.2, False), (222, 102, 20, 0.7, 0.55, True)])
     flames = "".join(flame("fl", HX + dx, HY + dy, s, dl, dark) for dx, dy, s, dl, dark in [
         (-45, 175, 0.95, 0.0, False), (290, 50, 0.95, 0.5, True), (40, -15, 0.8, 1.1, True),
         (215, -30, 0.85, 1.6, False), (-15, 262, 0.75, 2.1, True), (295, 185, 0.8, 2.6, False),
@@ -150,12 +155,14 @@ def build():
         spark(HX + 350, HY + 250, 0.8, "#ff7ac6", 1.7), spark(HX - 70, HY + 260, 0.9, "#b38cff", 2.4),
         spark(HX + 160, HY - 70, 0.7, "#7cf3c0", 1.2), spark(HX + 60, HY + 300, 0.6, "#ffd36e", 3.0),
     ])
-    bubble = f'''<g class="pop"><g transform="translate({HX - 92} {HY + 8})">
-  <path d="M0 26C0 11 11 0 26 0H62C77 0 88 11 88 26V48C88 63 77 74 62 74H60L76 94L44 74H26C11 74 0 63 0 48Z"
-     fill="url(#glass)" stroke="url(#rim)" stroke-width="2" filter="url(#shadow)"/>
-  <path d="M40 15H48L46.5 45H41.5Z" fill="#fff"/><circle cx="44" cy="56" r="5.2" fill="#fff"/>
+    bubble = f'''<g class="pop"><g transform="translate({HX - 30} {HY + 30})" filter="url(#shadow)">
+  <rect x="0" y="0" width="74" height="46" rx="16" fill="url(#badgeGrad)" stroke="#ffffff" stroke-width="3"/>
+  <path d="M22 11H30L28.8 28H23.2Z" fill="#fff"/><circle cx="26" cy="35" r="3.6" fill="#fff"/>
+  <text x="50" y="33" text-anchor="middle" font-family="{FONT}" font-size="24" font-weight="800" fill="#ffffff">3</text>
 </g></g>'''
     kushum = f'''<g class="float k">
+  <circle cx="{HX + HEAD / 2}" cy="{HY + HEAD * 0.55}" r="{HEAD * 0.78}" fill="url(#halo)"/>
+  <g class="backfire">{tongues}</g>
   <ellipse class="shadow" cx="{HX + HEAD / 2}" cy="{HY + HEAD + 52}" rx="96" ry="12" fill="#1a1530" opacity=".28"/>
   <g class="tail" style="transform-origin:{tail_base[0]:.1f}px {tail_base[1]:.1f}px">
     <path d="M{tail_base[0]:.1f} {tail_base[1]:.1f}C{tail_base[0] + 70:.1f} {tail_base[1] + 6:.1f} {tail_base[0] + 96:.1f} {tail_base[1] - 46:.1f} {tail_base[0] + 82:.1f} {tail_base[1] - 92:.1f}
@@ -166,7 +173,7 @@ def build():
       stroke="#1d1c22" stroke-width="16" fill="none" stroke-linecap="round"/>
   </g>
   <g class="tilt" style="transform-origin:{HX + HEAD / 2}px {HY + HEAD * 0.9}px">
-    <g transform="translate({HX} {HY}) scale({K:.5f})"><use href="#kushum"/>{eyelids}</g>
+    <g transform="translate({HX} {HY}) scale({K:.5f})"><use href="#kushum"/><g class="blinkface"><use href="#kushumBlink"/></g></g>
   </g>
 </g>'''
 
@@ -181,6 +188,15 @@ def build():
 <title>KushumPulse: Kushum floating on your desktop</title>
 <defs>
   <g id="kushum">{head}</g>
+  <g id="kushumBlink">{head_blink}</g>
+  <radialGradient id="halo"><stop offset="0" stop-color="#f6e9ff" stop-opacity=".75"/>
+    <stop offset=".55" stop-color="#b08cff" stop-opacity=".28"/><stop offset="1" stop-color="#b08cff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="flameLight" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e2d2ff"/><stop offset="1" stop-color="#b08cff"/></linearGradient>
+  <linearGradient id="flameDark" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#3a3250"/><stop offset="1" stop-color="#16141e"/></linearGradient>
+  <linearGradient id="badgeGrad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ff7aa8"/><stop offset="1" stop-color="#e8336e"/></linearGradient>
   <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#3a3550" stop-opacity=".86"/><stop offset="1" stop-color="#1c1a2a" stop-opacity=".9"/>
   </linearGradient>
@@ -213,9 +229,11 @@ def build():
   @keyframes swish {{ 0%,100% {{ transform: rotate(-7deg); }} 50% {{ transform: rotate(9deg); }} }}
   .tilt {{ animation: tilt 9s ease-in-out infinite; }}
   @keyframes tilt {{ 0%,40%,100% {{ transform: rotate(0); }} 50%,62% {{ transform: rotate(-5deg); }} 72% {{ transform: rotate(3deg); }} 80% {{ transform: rotate(0); }} }}
-  .lid {{ transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); animation: blink 5s infinite; }}
-  @keyframes blink {{ 0%,90%,100% {{ transform: scaleY(0); }} 92.5% {{ transform: scaleY(1); }} 95% {{ transform: scaleY(0); }}
-                      96.5% {{ transform: scaleY(1); }} 98% {{ transform: scaleY(0); }} }}
+  .blinkface {{ opacity: 0; animation: blink 5s infinite; }}
+  @keyframes blink {{ 0%,90%,100% {{ opacity: 0; }} 91%,93.5% {{ opacity: 1; }} 94.5% {{ opacity: 0; }}
+                      96%,97.5% {{ opacity: 1; }} 98.5% {{ opacity: 0; }} }}
+  .bf {{ transform-box: fill-box; transform-origin: 50% 100%; animation: bflick .9s ease-in-out infinite alternate; }}
+  @keyframes bflick {{ from {{ transform: scale(.92,.9) rotate(-4deg); }} to {{ transform: scale(1.04,1.1) rotate(4deg); }} }}
   .fl {{ animation: rise 3.6s ease-out infinite; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }}
   @keyframes rise {{ 0% {{ opacity: 0; translate: 0 10px; scale: .3; }} 14% {{ opacity: 1; translate: 0 0; scale: 1.08; }}
                      22% {{ scale: 1; }} 70% {{ opacity: 1; }} 100% {{ opacity: 0; translate: 6px -70px; scale: .55; }} }}
@@ -228,7 +246,7 @@ def build():
                     86%,100% {{ transform: scale(0); opacity: 0; }} }}
   .blob {{ filter: url(#soft); opacity: .55; animation: drift 18s ease-in-out infinite alternate; }}
   @keyframes drift {{ 0% {{ transform: translate(0,0); }} 50% {{ transform: translate(40px,-24px); }} 100% {{ transform: translate(-30px,20px); }} }}
-  @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} .fl {{ opacity: 1; }} .lid {{ transform: scaleY(0); }} }}
+  @media (prefers-reduced-motion: reduce) {{ * {{ animation: none !important; }} .fl {{ opacity: 1; }} .blinkface {{ opacity: 0; }} }}
 </style>
 <g>{blobs}</g>
 {toast}

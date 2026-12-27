@@ -39,13 +39,58 @@ SORTS = [("smart", "Smart (what needs you)"), ("activity", "Recently active"), (
 FILTERS = [("active", "Active"), ("all", "All (not archived)"), *[(s, db.STATUS_LABELS[s]) for s in db.STATUSES]]
 
 CSS = """
+/* Kushum's look: the same violet glass as the floating companion.
+   Colours come from libadwaita variables, so light, dark and high contrast still work. */
+:root {
+  --kushum-violet: #9b6bff;
+  --kushum-pink: #ff7aa8;
+  --accent-bg-color: #8a5cf6;
+  --accent-color: oklab(from var(--accent-bg-color) var(--standalone-color-oklab));
+}
+window.kushum-dashboard .kushum-content {
+  background-image:
+    radial-gradient(circle at 92% -10%, alpha(#ff7aa8, 0.16), transparent 42%),
+    radial-gradient(circle at 0% 110%, alpha(#9b6bff, 0.18), transparent 48%);
+}
+window.kushum-dashboard .navigation-sidebar row:selected {
+  background-color: alpha(#9b6bff, 0.22);
+}
 .kushum-avatar { border-radius: 999px; }
+.kushum-avatar-disc {
+  border-radius: 999px;
+  padding: 6px;
+  background-image: radial-gradient(circle, alpha(white, 0.55), alpha(#c9b0ff, 0.30) 55%, transparent 72%);
+  box-shadow: 0 0 0 1px alpha(white, 0.35), 0 6px 22px alpha(#7b4dff, 0.28);
+}
+.kushum-hero {
+  padding: 18px 22px;
+  border-radius: 22px;
+  background-image: linear-gradient(120deg, alpha(#9b6bff, 0.26), alpha(#ff7aa8, 0.16));
+  box-shadow: inset 0 1px alpha(white, 0.28), 0 1px 3px alpha(black, 0.10);
+  border: 1px solid alpha(white, 0.16);
+}
 .status-dot { font-size: 18px; }
 .hero-title { font-size: 22pt; font-weight: 800; }
 .hero-sub { font-size: 12pt; }
 .stat-num { font-size: 20pt; font-weight: 800; }
 .stat-card { padding: 12px 16px; border-radius: 14px; }
-.session-banner { padding: 10px 14px; border-radius: 14px; background: alpha(@accent_bg_color, 0.18); }
+.session-banner {
+  padding: 10px 14px; border-radius: 16px;
+  background-image: linear-gradient(90deg, alpha(#9b6bff, 0.24), alpha(#ff7aa8, 0.14));
+  border: 1px solid alpha(white, 0.14);
+}
+.kushum-actions button {
+  border-radius: 14px;
+  padding: 10px 8px;
+  background-color: alpha(currentColor, 0.06);
+  border: 1px solid alpha(currentColor, 0.08);
+}
+.kushum-actions button:hover { background-color: alpha(#9b6bff, 0.18); }
+window.kushum-dashboard .boxed-list,
+window.kushum-dashboard .boxed-list-separate > row {
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px alpha(currentColor, 0.06), 0 2px 10px alpha(#5b2dbf, 0.07);
+}
 .qc-window { border-radius: 18px; }
 """
 
@@ -158,7 +203,11 @@ class TodayPage(Section):
         s = self.store
         t = int(time.time())
         hero = Gtk.Box(spacing=18)
-        hero.append(avatar_widget(88))
+        hero.add_css_class("kushum-hero")
+        disc = Gtk.Box(valign=Gtk.Align.CENTER)
+        disc.add_css_class("kushum-avatar-disc")
+        disc.append(avatar_widget(88))
+        hero.append(disc)
         txt = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, valign=Gtk.Align.CENTER, spacing=4)
         name = self.win.cfg.get("user_name") or ""
         txt.append(label(f"{greeting_word(t)}{', ' + name if name else ''}!", "hero-title"))
@@ -183,6 +232,7 @@ class TodayPage(Section):
             self.body.append(bb)
 
         actions = Gtk.Box(spacing=8, homogeneous=True)
+        actions.add_css_class("kushum-actions")
         for text, icon, cb in (("New project", "list-add-symbolic", lambda: self.win.open_new_project()),
                                ("Capture idea", "document-edit-symbolic", lambda: self.win.show_section("ideas", focus=True)),
                                ("Reminder", "alarm-symbolic", lambda: self.win.open_reminder_dialog()),
@@ -827,7 +877,9 @@ class DashboardWindow(Adw.ApplicationWindow):
         self.split.set_sidebar(Adw.NavigationPage(title="KushumPulse", child=side_tv))
 
         self.nav = Adw.NavigationView()
+        self.nav.add_css_class("kushum-content")
         self.split.set_content(Adw.NavigationPage(title="KushumPulse", child=self.nav))
+        self.add_css_class("kushum-dashboard")
 
         bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 640sp"))
         bp.add_setter(self.split, "collapsed", True)

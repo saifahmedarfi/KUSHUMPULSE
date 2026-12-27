@@ -1,0 +1,44 @@
+{
+  "state": "sleepy",
+  "description": "Drowsy: heavy lids, slow blinks, before falling asleep.",
+  "sequences": [
+    "sleepy_blink",
+    "sleepy_nod"
+  ],
+  "steps": [
+    [
+      "blink_deep",
+      160
+    ],
+    [
+      "blink",
+      900
+    ],
+    [
+      "blink_deep",
+      160
+    ],
+    [
+      "blink_half",
+      400
+    ],
+    [
+      "blink_deep",
+      200
+    ],
+    [
+      "sleep",
+      1400
+    ],
+    [
+      "blink_deep",
+      260
+    ],
+    [
+      "blink_half",
+      400
+    ]
+  ],
+  "frame_size": 256,
+  "total_ms": 3880
+}

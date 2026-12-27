@@ -21,6 +21,8 @@ import {GrabHelper} from 'resource:///org/gnome/shell/ui/grabHelper.js';
 
 import {CatAvatar, Animator, overflowFor} from './avatar.js';
 import {GlassLayer} from './glass.js';
+import {typeName} from './typeid.js';
+import {freshPath} from './spritecache.js';
 
 const FACE = 80;            // floating head (logical px, before the scale setting)
 const PANEL_AVATAR = 60;
@@ -82,7 +84,7 @@ function imageIcon(dir, names) {
     for (const n of names) {
         const path = `${dir}/${n}.png`;
         if (dir && GLib.file_test(path, GLib.FileTest.EXISTS))
-            return Gio.FileIcon.new(Gio.File.new_for_path(path));
+            return Gio.FileIcon.new(Gio.File.new_for_path(freshPath(path)));
     }
     return Gio.ThemedIcon.new('face-smile-big-symbolic');
 }
@@ -95,7 +97,7 @@ function elapsed(fromUnix) {
 }
 
 // A glass card: [glass (blurred backdrop)] [tint] [content]
-const GlassCard = GObject.registerClass(
+const GlassCard = GObject.registerClass({GTypeName: typeName('KushumGlassCard')},
 class KushumGlassCard extends St.Widget {
     _init(styleClass, radius, content) {
         super._init({style_class: `kushum-card ${styleClass}`, layout_manager: new Clutter.BinLayout(),
@@ -142,7 +144,7 @@ class KushumGlassCard extends St.Widget {
 
 // The desktop cat: just Kushum (head + tail), no background. Draggable,
 // clickable, focusable; it grows a little on hover.
-const FloatingCat = GObject.registerClass(
+const FloatingCat = GObject.registerClass({GTypeName: typeName('KushumFloatingCat')},
 class KushumFloatingCat extends St.Widget {
     _init() {
         super._init({style_class: 'kushum-float', layout_manager: new Clutter.FixedLayout(), reactive: true,
@@ -752,6 +754,9 @@ export class Companion {
             this._backend.start(true);
             return;
         }
+        // a sleeping Kushum wakes up for a moment when clicked
+        if (this._animator.mood === 'sleep')
+            this._animator.poke();
         // with a reminder/question waiting, the click opens it in the panel
         this.togglePanel();
     }
@@ -852,12 +857,19 @@ export class Companion {
             this._clearAttention();
         this._syncAlert();
         if (!this._animatorBusyWithReminder())
-            this._animator.setMood(state.mood === 'notification' ? 'notification' : state.mood === 'sleep' ? 'sleep' : 'idle');
+            this._animator.setMood(this._moodFor(state));
         this._panelAnimator.setMood(state.mood === 'sleep' ? 'sleep' : 'idle');
         this._pill.opacity = state.mood === 'sleep' ? 225 : 255;
         this._renderPersonality();
         if (this._expanded)
             this._queuePanelRefresh();
+    }
+
+    // notification and sleep come from the backend; a running work session makes Kushum calm and focused
+    _moodFor(state) {
+        if (state.mood === 'notification' || state.mood === 'sleep')
+            return state.mood;
+        return state.session ? 'working' : 'idle';
     }
 
     _animatorBusyWithReminder() {
@@ -999,7 +1011,7 @@ export class Companion {
         this._attentionEvent = null;
         this._syncAlert();
         if (wasReminder && this._state)
-            this._animator.setMood(this._state.mood === 'sleep' ? 'sleep' : 'idle');
+            this._animator.setMood(this._moodFor(this._state));
     }
 
     // ------------------------------------------------------------------
@@ -1410,7 +1422,7 @@ export class Companion {
 
     // dev/test hooks
     debugMood(mood) {
-        if (['attention', 'happy', 'celebrate', 'curious'].includes(mood))
+        if (['attention', 'happy', 'celebrate', 'curious', 'wake_up'].includes(mood))
             this._animator.play(mood);
         else
             this._animator.setMood(mood);

@@ -12,14 +12,18 @@
 .kushum-avatar { }
 .kushum-avatar-fallback { color: #f7f6f9; }
 .kushum-tail { }
-.kushum-alert { }
-/* unread count on the "!" bubble: a small red pill with a white rim */
-.kushum-alert-count {
-    background-color: #ff3b5c; color: #ffffff; font-weight: 800;
-    border: 2px solid #ffffff; padding: 0 4px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
-    text-align: center;
+/* "! N" notification badge on the floating cat: a glossy pink pill with a
+   white rim; the number is the real unread count */
+.kushum-badge {
+    background-gradient-direction: vertical;
+    background-gradient-start: #ff7aa8;
+    background-gradient-end: #e8336e;
+    border: 2px solid rgba(255, 255, 255, 0.95);
+    box-shadow: 0 3px 10px rgba(232, 51, 110, 0.55);
+    spacing: 0;
 }
+.kushum-badge-bang { color: #ffffff; font-weight: 900; text-shadow: 0 1px 2px rgba(120, 0, 40, 0.45); }
+.kushum-badge-count { color: #ffffff; font-weight: 800; text-shadow: 0 1px 2px rgba(120, 0, 40, 0.45); }
 .kushum-particle { color: #ffffff; font-weight: 800; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55); }
 .kushum-particle-dark { color: #17171d; text-shadow: 0 0 3px rgba(255, 255, 255, 0.85); }
 .kushum-zzz { color: #f3f1fa; font-weight: 800; font-style: italic; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }

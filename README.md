@@ -32,9 +32,11 @@ Side projects rarely end with a decision. They drift, and four months later you 
 can't remember what the next step was.
 
 KushumPulse puts Kushum on your desktop to stop that from happening. Kushum is a real black-and-white
-cat, and the face floating over your windows is cut straight out of a photo of them. They blink, glance
-around, swish their tail and drift a little while you work. When something needs you, a glass "!"
-appears and Kushum sprinkles tiny black-and-white flames. They never put text on top of your work.
+cat, drawn as a cartoon that keeps their actual face: the white blaze, the black moustache patch, the
+green eyes. They float over your windows with soft violet flames and a little glitter behind them, and
+they blink, glance around, twitch an ear and swish their tail while you work. When something needs you,
+a pink "! 3" badge shows how many reminders are waiting, their ears perk up and they sprinkle tiny
+black-and-white flames. They never put text on top of your work.
 Click them and a frosted glass panel opens with the reminder, your projects and a box for ideas.
 
 Behind the cat there's a proper project tracker. It notices when a project has gone untouched, finds the
@@ -44,13 +46,13 @@ projects. It all runs on your own computer. Nothing gets uploaded.
 ## See it
 
 <p align="center">
-  <img src="docs/showcase.svg" width="100%" alt="Real screenshots: the glass panel in dark and light mode, Kushum sprinkling flames with a glass exclamation bubble, and the quick idea bar">
+  <img src="docs/showcase.svg" width="100%" alt="Real screenshots: the glass panel in dark and light mode, Kushum sprinkling flames with the unread badge, and the quick idea bar">
 </p>
 
 <table>
   <tr valign="top">
     <td align="center" width="33%"><img src="docs/shots/idle.png" alt="Kushum floating on the desktop, idle"><br><sub>Idle: just Kushum, floating</sub></td>
-    <td align="center" width="33%"><img src="docs/shots/fire.png" alt="Kushum sprinkling black-and-white flames with a glass exclamation bubble"><br><sub>A reminder arrives</sub></td>
+    <td align="center" width="33%"><img src="docs/shots/fire.png" alt="Kushum sprinkling black-and-white flames, with the pink badge counting unread reminders"><br><sub>A reminder arrives</sub></td>
     <td align="center" width="33%"><img src="docs/shots/menu.png" width="230" alt="The right-click menu"><br><sub>Right-click menu</sub></td>
   </tr>
   <tr>
@@ -85,6 +87,17 @@ cd KUSHUMPULSE
 
 GNOME loads new shell extensions at login, so log out and back in once. Kushum then shows up in the
 lower right corner of your screen.
+
+To update an installed copy while you keep working, without logging out:
+
+```bash
+tools/live-ui-update.sh        # rebuilds what changed and swaps it into the running session
+```
+
+It restarts only the parts that changed (the backend service, an open dashboard) and reloads the shell
+extension in place. GNOME Shell itself keeps running. The very first time, the running copy is older than
+the reload feature, so the script asks you to paste one line into Looking Glass (Alt+F2, `lg`); after that
+it's automatic.
 
 ```bash
 ~/.local/share/kushum/app/uninstall.sh         # keeps your data
@@ -178,14 +191,20 @@ anywhere. The capture server only listens on 127.0.0.1, and the Firefox add-on o
   file monitor on `places.sqlite-wal`, with at most one scan every 3 minutes.
 * **Firefox extension** (`browser-extension/`): chat sync, capture, the idea box and the context menu.
 
-The cat's animation frames (blink, happy, sleep, ear twitches, glances) and the flames are drawn from one
-photo by `tools/make_sprites.py`, using only numpy and Pillow. `kushum set-photo` swaps in a photo of your
-own cat.
+Kushum's look comes from ten cartoon drawings of the same face (open, half-closed and closed eyes, asleep,
+happy, glancing left and right, ears perked or flicked) in `assets/character/`. `tools/make_character.py`
+builds every animation frame from them by blending only the eye or ear region of one drawing into the base
+face, and checks that nothing else changes, so the face stays the same in every frame. It also draws the
+violet flames, glitter and tail, and writes per-state frames, sprite sheets and preview GIFs to
+`assets/animations/`. The timing lives in `assets/animations/sequences.json`, which you can edit by hand.
+Everything uses numpy and Pillow only. `kushum set-photo` still works for a photo of your own cat
+(through `tools/make_sprites.py`).
 
 <details>
 <summary>About the README art</summary>
 
-`docs/kushum-vector.svg` is a colour vector trace of Kushum's cut-out head. `tools/make_readme_art.py`
+`docs/kushum-vector.svg` and `docs/kushum-vector-blink.svg` are colour vector traces of Kushum's cartoon
+face, eyes open and closed. `tools/make_readme_art.py`
 builds the two animated images from it and from the screenshots in `docs/shots/`, using plain CSS
 animation inside the SVG, so they move on GitHub without any scripts. If your system asks for reduced
 motion, they stay still.

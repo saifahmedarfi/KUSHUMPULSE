@@ -1,0 +1,51 @@
+{
+  "state": "wake_up",
+  "description": "",
+  "sequences": [
+    "wake_up"
+  ],
+  "steps": [
+    [
+      "sleep",
+      300
+    ],
+    [
+      "blink",
+      200
+    ],
+    [
+      "blink_deep",
+      120
+    ],
+    [
+      "blink_half",
+      260
+    ],
+    [
+      "blink",
+      120
+    ],
+    [
+      "blink_half",
+      120
+    ],
+    [
+      "blink_soft",
+      90
+    ],
+    [
+      "ears_both",
+      300
+    ],
+    [
+      "ears_both_soft",
+      60
+    ],
+    [
+      "base",
+      400
+    ]
+  ],
+  "frame_size": 256,
+  "total_ms": 1970
+}

@@ -1,0 +1,60 @@
+{
+  "state": "working",
+  "description": "A work session is running: calm, slower blinks, the occasional thoughtful glance.",
+  "sequences": [
+    "slow_blink",
+    "glance_right"
+  ],
+  "steps": [
+    [
+      "blink_soft",
+      80
+    ],
+    [
+      "blink_half",
+      120
+    ],
+    [
+      "blink_deep",
+      90
+    ],
+    [
+      "blink",
+      380
+    ],
+    [
+      "blink_deep",
+      90
+    ],
+    [
+      "blink_half",
+      120
+    ],
+    [
+      "blink_soft",
+      80
+    ],
+    [
+      "base",
+      400
+    ],
+    [
+      "look_right_soft",
+      60
+    ],
+    [
+      "look_right",
+      1100
+    ],
+    [
+      "look_right_soft",
+      60
+    ],
+    [
+      "base",
+      400
+    ]
+  ],
+  "frame_size": 256,
+  "total_ms": 2980
+}
