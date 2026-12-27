@@ -1,11 +1,98 @@
-# KushumPulse
+<p align="center">
+  <img src="docs/hero.svg" width="100%" alt="Kushum, a black-and-white cat, floating among glass KushumPulse cards and little black-and-white flames">
+</p>
 
-Kushum, a little cat that lives on your GNOME desktop, keeps your projects alive.
-It reminds you to get back to unfinished work, picks up your ChatGPT / Claude / Gemini conversations from
-Firefox on its own, and stays out of your way.
+<h1 align="center">KushumPulse</h1>
 
-Everything is local: your projects live in a SQLite database on this computer, and nothing is sent
-anywhere.
+<p align="center">
+  <b>A small cat on your GNOME desktop that won't let your projects go quiet.</b>
+</p>
+
+<p align="center">
+  <img alt="GNOME Shell 46 to 50" src="https://img.shields.io/badge/GNOME_Shell-46%E2%80%9350-a98bff?style=for-the-badge&logo=gnome&logoColor=white">
+  <img alt="Python 3" src="https://img.shields.io/badge/Python-3-5ee7ff?style=for-the-badge&logo=python&logoColor=white">
+  <img alt="Firefox" src="https://img.shields.io/badge/Firefox-add--on-ff7ac6?style=for-the-badge&logo=firefoxbrowser&logoColor=white">
+  <img alt="Local first" src="https://img.shields.io/badge/data-stays_local-7cf3c0?style=for-the-badge">
+  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-ffd36e?style=for-the-badge">
+</p>
+
+<p align="center">
+  <a href="#see-it">See it</a> ·
+  <a href="#what-kushum-does">What Kushum does</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#using-it">Using it</a> ·
+  <a href="#firefox-and-your-ai-chats">Firefox</a> ·
+  <a href="#your-data">Your data</a> ·
+  <a href="#how-its-built">How it's built</a>
+</p>
+
+---
+
+Side projects rarely end with a decision. They drift, and four months later you open the folder and
+can't remember what the next step was.
+
+KushumPulse puts Kushum on your desktop to stop that from happening. Kushum is a real black-and-white
+cat, and the face floating over your windows is cut straight out of a photo of them. They blink, glance
+around, swish their tail and drift a little while you work. When something needs you, a glass "!"
+appears and Kushum sprinkles tiny black-and-white flames. They never put text on top of your work.
+Click them and a frosted glass panel opens with the reminder, your projects and a box for ideas.
+
+Behind the cat there's a proper project tracker. It notices when a project has gone untouched, finds the
+ChatGPT, Claude and Gemini conversations you keep going back to in Firefox, and offers to turn them into
+projects. It all runs on your own computer. Nothing gets uploaded.
+
+## See it
+
+<p align="center">
+  <img src="docs/showcase.svg" width="100%" alt="Real screenshots: the glass panel in dark and light mode, Kushum sprinkling flames with a glass exclamation bubble, and the quick idea bar">
+</p>
+
+<table>
+  <tr valign="top">
+    <td align="center" width="33%"><img src="docs/shots/idle.png" alt="Kushum floating on the desktop, idle"><br><sub>Idle: just Kushum, floating</sub></td>
+    <td align="center" width="33%"><img src="docs/shots/fire.png" alt="Kushum sprinkling black-and-white flames with a glass exclamation bubble"><br><sub>A reminder arrives</sub></td>
+    <td align="center" width="33%"><img src="docs/shots/menu.png" width="230" alt="The right-click menu"><br><sub>Right-click menu</sub></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="3"><img src="docs/shots/capture.png" alt="The quick idea bar"><br><sub>Super+Shift+I drops an idea in from anywhere</sub></td>
+  </tr>
+</table>
+
+These are real screenshots from the extension, taken in a sandboxed test session with sample projects.
+
+## What Kushum does
+
+| Feature | What you get |
+|---|---|
+| **Floats, and stays out of the way** | Only Kushum's head and tail sit on the desktop: no window, no background, no floating text. Drag them anywhere and the spot is remembered. Hover and they lean in a little. |
+| **Nudges you back to stalled work** | The reminder engine watches for projects you've stopped touching and nudges you, gently. Three personalities set the tone: Gentle, Strict and Chaotic. Quiet hours are respected. |
+| **Shows you what's next** | Click Kushum for the glass panel: today's greeting, the one thing to do now with a Start button, your active projects, and shortcuts for tasks, history, folders and settings. |
+| **Catches ideas before they vanish** | Super+Shift+I opens a small idea bar over whatever you're doing. Enter saves, Esc closes. |
+| **Picks up your AI chats** | From Firefox history it finds the ChatGPT, Claude and Gemini conversations you keep revisiting and suggests making them projects. The optional add-on brings in the chat itself, so a new project starts with objectives and next tasks already filled in. |
+| **Knows when you're actually working** | Changing files in a project's folder, finishing a task or opening a linked chat all count as activity, so you don't get nagged about the thing you're in the middle of. |
+| **Looks after your data** | One SQLite file, backed up daily (14 days kept), plus a GTK4 dashboard for everything the panel doesn't cover. |
+
+## Install
+
+You need GNOME Shell 46 to 50, Python 3 with the GTK4 and Libadwaita bindings, and systemd.
+On Ubuntu or Debian, the bindings come from `sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1`.
+
+```bash
+git clone https://github.com/saifahmedarfi/KUSHUMPULSE.git
+cd KUSHUMPULSE
+./install.sh                                   # user-level, no root
+```
+
+GNOME loads new shell extensions at login, so log out and back in once. Kushum then shows up in the
+lower right corner of your screen.
+
+```bash
+~/.local/share/kushum/app/uninstall.sh         # keeps your data
+~/.local/share/kushum/app/uninstall.sh --purge # also deletes data (asks first)
+```
+
+After a GNOME upgrade, if the cat doesn't appear, run `kushum doctor --fix`. Reminders keep arriving as normal
+notifications in the meantime.
 
 ## Using it
 
@@ -62,7 +149,10 @@ Gemini Takeout), or paste text in Dashboard → Import.
 
 To turn any of this off, go to Dashboard → Settings → **AI chats (Firefox)**.
 
-## Files
+## Your data
+
+Everything is local: your projects live in a SQLite database on this computer, and nothing is sent
+anywhere. The capture server only listens on 127.0.0.1, and the Firefox add-on only talks to it.
 
 | Path | Contents |
 |---|---|
@@ -74,7 +164,7 @@ To turn any of this off, go to Dashboard → Settings → **AI chats (Firefox)**
 | `~/.local/share/gnome-shell/extensions/kushum@kushum.github.io/` | the desktop cat |
 | `~/.config/systemd/user/kushum-pulse.service` | backend service |
 
-## Architecture
+## How it's built
 
 * **GNOME Shell extension** (`gnome-extension/`): the floating cat (Kushum's cut-out head and tail, no
   background, no floating text), the glass panel, the fire-sprinkle and other animations,
@@ -88,13 +178,21 @@ To turn any of this off, go to Dashboard → Settings → **AI chats (Firefox)**
   file monitor on `places.sqlite-wal`, with at most one scan every 3 minutes.
 * **Firefox extension** (`browser-extension/`): chat sync, capture, the idea box and the context menu.
 
-## Install and uninstall
+The cat's animation frames (blink, happy, sleep, ear twitches, glances) and the flames are drawn from one
+photo by `tools/make_sprites.py`, using only numpy and Pillow. `kushum set-photo` swaps in a photo of your
+own cat.
 
-```
-./install.sh                                   # user-level, no root
-~/.local/share/kushum/app/uninstall.sh         # keeps your data
-~/.local/share/kushum/app/uninstall.sh --purge # also deletes data (asks first)
-```
+<details>
+<summary>About the README art</summary>
 
-After a GNOME upgrade, if the cat doesn't appear, run `kushum doctor --fix`. Reminders keep arriving as normal
-notifications in the meantime.
+`docs/kushum-vector.svg` is a colour vector trace of Kushum's cut-out head. `tools/make_readme_art.py`
+builds the two animated images from it and from the screenshots in `docs/shots/`, using plain CSS
+animation inside the SVG, so they move on GitHub without any scripts. If your system asks for reduced
+motion, they stay still.
+
+</details>
+
+<p align="center">
+  <img src="docs/kushum-vector.svg" width="64" alt="Kushum"><br>
+  <sub>Made for Kushum, who would rather you finished things.</sub>
+</p>
